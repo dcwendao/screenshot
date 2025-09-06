@@ -41,36 +41,6 @@
       <artifactId>javafx-controls</artifactId>
       <version>${javafx.version}</version>
     </dependency>
-    <dependency>
-      <groupId>com.gluonhq</groupId>
-      <artifactId>charm-glisten</artifactId>
-      <version>${charm.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.gluonhq.attach</groupId>
-      <artifactId>display</artifactId>
-      <version>${attach.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.gluonhq.attach</groupId>
-      <artifactId>lifecycle</artifactId>
-      <version>${attach.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.gluonhq.attach</groupId>
-      <artifactId>statusbar</artifactId>
-      <version>${attach.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.gluonhq.attach</groupId>
-      <artifactId>storage</artifactId>
-      <version>${attach.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>com.gluonhq.attach</groupId>
-      <artifactId>util</artifactId>
-      <version>${attach.version}</version>
-    </dependency>
   </dependencies>
 
   <build>
@@ -89,48 +59,29 @@
         </configuration>
       </plugin>
       <plugin>
-        <groupId>com.gluonhq</groupId>
-        <artifactId>gluonfx-maven-plugin</artifactId>
-        <version>${gluonfx.plugin.version}</version>
-        <configuration>
-          <target>${gluonfx.target}</target>
-          <mainClass>${main.class}</mainClass>
-          <attachList>
-            <list>display</list>
-            <list>lifecycle</list>
-            <list>statusbar</list>
-            <list>storage</list>
-          </attachList>
-        </configuration>
+        <groupId>io.github.fvarrui</groupId>
+        <artifactId>javapackager</artifactId>
+        <version>1.6.7</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>package</goal>
+            </goals>
+            <configuration>
+
+              <mainClass>com.example.Boot</mainClass>
+
+              <bundleJre>true</bundleJre>
+              <generateInstaller>false</generateInstaller>
+              <administratorRequired>false</administratorRequired>
+              <platform>windows</platform>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
-
-  <profiles>
-    <profile>
-      <id>android</id>
-      <properties>
-        <gluonfx.target>android</gluonfx.target>
-      </properties>
-    </profile>
-    <profile>
-      <id>ios</id>
-      <properties>
-        <gluonfx.target>ios</gluonfx.target>
-      </properties>
-    </profile>
-  </profiles>
-
-  <repositories>
-    <repository>
-      <id>gluon-releases</id>
-      <url>https://nexus.gluonhq.com/nexus/content/repositories/releases/</url>
-    </repository>
-    <repository>
-      <id>gluon-lts</id>
-      <url>https://nexus.gluonhq.com/nexus/content/repositories/openjfx-lts/</url>
-    </repository>
-  </repositories>
 
 
 </project>
