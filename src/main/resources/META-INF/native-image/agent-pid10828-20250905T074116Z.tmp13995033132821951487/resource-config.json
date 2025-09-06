@@ -1,0 +1,28 @@
+{
+  "resources":{
+  "includes":[]},
+  "bundles":[
+    {
+      "name":"com.sun.javafx.tk.quantum.QuantumMessagesBundle",
+      "locales":[
+        "", 
+        "und", 
+        "zh-CN"
+      ]
+    }, 
+    {
+      "name":"sun.awt.resources.awt",
+      "classNames":[
+        "sun.awt.resources.awt", 
+        "sun.awt.resources.awt_zh_CN"
+      ]
+    }, 
+    {
+      "name":"sun.awt.windows.awtLocalization",
+      "classNames":[
+        "sun.awt.windows.awtLocalization", 
+        "sun.awt.windows.awtLocalization_zh_CN"
+      ]
+    }
+  ]
+}
