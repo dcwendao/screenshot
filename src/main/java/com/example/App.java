@@ -11,6 +11,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.awt.AWTException;
 import java.awt.Image;
@@ -39,13 +40,25 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
     public static volatile boolean isCaptureActive = false;
     
     /**
-     * 启动
+     * 启动<br/>
+     * 使用主窗口创建一个无任务图标窗口，然后子窗口运行截图逻辑来避免出现任务栏图标
+     * 参考：
+     * <a href="https://stackoverflow.com/questions/46712293/how-can-i-remove-my-javafx-program-from-the-taskbar">
+     *     How can I remove my javafx program from the taskbar
+     * </a>
      * @param primaryStage 程序主窗口
      * @throws Exception
      */
     @Override
     public void start(Stage primaryStage) throws Exception {
-        primaryStage.setIconified(false);
+        // 创建一个无任务图标窗口。
+        // StageStyle.UTILITY无任务图标但有边框，
+        // StageStyle.TRANSPARENT无边框但有任务图标，结合二者实现无任务图标无边框效果
+        primaryStage.initStyle(StageStyle.UTILITY);
+        primaryStage.setOpacity(0);
+        primaryStage.setHeight(0);
+        primaryStage.setWidth(0);
+        primaryStage.show();
         this.cutAction = new CutAction(primaryStage);
         
         // 关闭窗口时不结束运行

@@ -28,6 +28,7 @@ import java.awt.event.ActionListener;
  **/
 public class CutAction implements ActionListener {
     private final Stage primaryStage;
+    private Stage captureStage;
     private final MaskManager maskManager;
     private final Rectangle selectionRect;
     private final ToolbarManager toolbarManager;
@@ -37,19 +38,21 @@ public class CutAction implements ActionListener {
 
     /**
      * 构造窗口基本结构
-     * primaryStage: scene: anchorPane（根布局，背景图）---->selectionRect（选择空洞）
+     * <pre>
+     * captureStage: scene: anchorPane（根布局，背景图）---->selectionRect（选择空洞）
      *                       /        \
      *                      /          \
      *           toolbar（工具栏）       maskPane（遮罩）
-     * 
+     * </pre>
      */
     public CutAction(Stage primaryStage) {
         this.primaryStage = primaryStage;
+        captureStage = new Stage();
         // 创建父布局，锚点定位，类似于css中的绝对定位
         anchorPane = new AnchorPane();
         maskManager = new MaskManager();
         selectionRect = new Rectangle();
-        toolbarManager = new ToolbarManager(primaryStage, selectionRect, anchorPane);
+        toolbarManager = new ToolbarManager(captureStage, selectionRect, anchorPane);
         // 将元素添加到父布局中，父布局之间可层层嵌套（继承了Parent的Node即为父布局，未继承则为子节点无法嵌套其它元素）
         anchorPane.getChildren().addAll(maskManager.getMaskPane(), selectionRect, toolbarManager.getToolbar());
         init();
@@ -85,20 +88,31 @@ public class CutAction implements ActionListener {
             
             Scene scene = new Scene(anchorPane);
             scene.setFill(null);
-            // 固定主窗口状态，防止发生偏移
-            primaryStage.setX(0);
-            primaryStage.setY(0);
-            primaryStage.setWidth(CaptureProperty.screenWidth);
-            primaryStage.setHeight(CaptureProperty.screenHeight);
-            primaryStage.setResizable(false);
-            
-            primaryStage.setScene(scene);
+            // 固定窗口状态，防止发生偏移
+            captureStage.initOwner(primaryStage);
+            captureStage.setX(0);
+            captureStage.setY(0);
+            captureStage.setWidth(CaptureProperty.screenWidth);
+            captureStage.setHeight(CaptureProperty.screenHeight);
+            captureStage.setResizable(false);
+
+            captureStage.setIconified(false);
+            captureStage.setScene(scene);
             // 设置全屏时的退出提示词
-            primaryStage.setFullScreenExitHint("");
+            captureStage.setFullScreenExitHint("");
             // 用于设置窗口样式为透明，使得窗口背景透明，常用于实现自定义窗口外观或全屏截图选择区域时避免窗口边框干扰。
-            primaryStage.initStyle(StageStyle.TRANSPARENT);
-            primaryStage.setFullScreen(true);
-            primaryStage.setAlwaysOnTop(true);
+            captureStage.initStyle(StageStyle.TRANSPARENT);
+            captureStage.setFullScreen(true);
+            captureStage.setAlwaysOnTop(true);
+            captureStage.setResizable(false);
+
+            // 窗口关闭请求处理（用户点击关闭按钮或Alt+F4），
+            // 如果因为未知原因出现任务图标，则禁止通过任务图标关闭截图窗口，通过任务图标关闭窗口不会更新isCaptureActive，导致后面无法触发截图功能
+            captureStage.setOnCloseRequest(event -> {
+                System.out.println("收到窗口关闭请求");
+                // 可以在这里决定是否允许关闭
+                 event.consume(); // 取消关闭操作
+            });
             
             // 鼠标事件处理 - 用于选择区域
             final double[] startPoint = new double[2];
@@ -209,9 +223,9 @@ public class CutAction implements ActionListener {
             // 显示一个全屏遮罩
             maskManager.updateMaskWithHole(0, 0, 0, 0);
             toolbarManager.setFullScreenShot(fullScreenShot);
-            primaryStage.show();
-            // 窗口获得焦点
-            primaryStage.requestFocus();
+            captureStage.show();
+            // 让蒙层获得焦点，可避免被任务栏遮蔽
+//            captureStage.requestFocus();
         });
     }
     

@@ -1,8 +1,6 @@
 package com.example;
 
 import javafx.embed.swing.SwingFXUtils;
-import javafx.event.ActionEvent;
-import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
@@ -13,7 +11,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.stage.Window;
 
 import java.io.File;
 
@@ -24,10 +21,10 @@ import java.io.File;
  * @date 2025-09-16
  **/
 public class ToolbarManager {
-    private final Stage primaryStage;
-    private Rectangle selectionRect;
-    private WritableImage fullScreenShot;
+    private final Stage captureStage;
+    private final Rectangle selectionRect;
     private final AnchorPane parent;
+    private WritableImage fullScreenShot;
 
     // 在类中添加工具栏字段
     
@@ -37,8 +34,8 @@ public class ToolbarManager {
     private Button saveButton;
     private Button moreButton;
 
-    public ToolbarManager(Stage primaryStage, Rectangle selectionRect, AnchorPane parent) {
-        this.primaryStage = primaryStage;
+    public ToolbarManager(Stage captureStage, Rectangle selectionRect, AnchorPane parent) {
+        this.captureStage = captureStage;
         this.selectionRect = selectionRect;
         this.parent = parent;
         toolbar = createToolbar();
@@ -150,7 +147,7 @@ public class ToolbarManager {
             fileChooser.getExtensionFilters().add(
                     new FileChooser.ExtensionFilter("PNG Files", "*.png"));
 
-            File file = fileChooser.showSaveDialog(primaryStage);
+            File file = fileChooser.showSaveDialog(captureStage);
             if (file != null) {
                 java.awt.image.BufferedImage bufferedImage = SwingFXUtils.fromFXImage(selectedArea, null);
                 javax.imageio.ImageIO.write(bufferedImage, "png", file);
