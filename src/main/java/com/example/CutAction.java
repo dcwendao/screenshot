@@ -183,8 +183,6 @@ public class CutAction implements ActionListener {
             });
             
         });
-
-        System.out.println("裁剪");
     }
 
     /**
@@ -224,8 +222,8 @@ public class CutAction implements ActionListener {
             maskManager.updateMaskWithHole(0, 0, 0, 0);
             toolbarManager.setFullScreenShot(fullScreenShot);
             captureStage.show();
-            // 让蒙层获得焦点，可避免被任务栏遮蔽
-//            captureStage.requestFocus();
+            // 让蒙层获得焦点，可尽量避免被任务栏遮蔽
+            maskManager.getMaskPane().requestFocus();
         });
     }
     
