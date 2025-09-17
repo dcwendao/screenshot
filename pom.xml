@@ -47,6 +47,12 @@
       <artifactId>javafx-swing</artifactId>
       <version>${javafx.version}</version>
     </dependency>
+    <!--不同于javafx针对窗口的鼠标键盘监听，这是用于全局键盘鼠标监听的依赖-->
+    <dependency>
+      <groupId>com.github.kwhat</groupId>
+      <artifactId>jnativehook</artifactId>
+      <version>2.2.2</version>
+    </dependency>
   </dependencies>
 
   <build>
@@ -68,6 +74,7 @@
           <mainClass>${main.class}</mainClass>
         </configuration>
       </plugin>
+      <!--使用javapackager打包程序为exe-->
       <plugin>
         <groupId>io.github.fvarrui</groupId>
         <artifactId>javapackager</artifactId>
