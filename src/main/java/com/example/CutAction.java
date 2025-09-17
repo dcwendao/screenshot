@@ -1,10 +1,10 @@
 package com.example;
 
-import com.sun.javafx.stage.StageHelper;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.Scene;
 import javafx.scene.image.WritableImage;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
@@ -105,6 +105,8 @@ public class CutAction implements ActionListener {
             captureStage.setFullScreen(true);
             captureStage.setAlwaysOnTop(true);
             captureStage.setResizable(false);
+            // 这个设置能保证第一次启动截屏时遮罩不被任务栏掩盖
+            captureStage.setMaximized(true);
 
             // 窗口关闭请求处理（用户点击关闭按钮或Alt+F4），
             // 如果因为未知原因出现任务图标，则禁止通过任务图标关闭截图窗口，通过任务图标关闭窗口不会更新isCaptureActive，导致后面无法触发截图功能
