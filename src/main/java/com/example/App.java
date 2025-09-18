@@ -18,6 +18,8 @@ import java.awt.TrayIcon;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
+import static com.example.CaptureProperty.isCaptureActive;
+
 /**
  * 项目编码问题会导致graalvm打包失败，
  * graalvm默认是GBK编码，
@@ -27,10 +29,6 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
 
     private CutAction cutAction;
     private PaneManager paneManager;
-    /**
-     * 截图活动状态
-     */
-    public static volatile boolean isCaptureActive = false;
     
     /**
      * 启动<br/>
@@ -51,6 +49,7 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
         primaryStage.setOpacity(0);
         primaryStage.setHeight(0);
         primaryStage.setWidth(0);
+        primaryStage.setAlwaysOnTop(true);
         primaryStage.show();
         // 初始化窗体布局
         paneManager = new PaneManager(primaryStage);
@@ -155,12 +154,6 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
                 paneManager.getToolbarManager().closeCurrentWindow();
             });
         }
-    }
-
-    // 提供方法让截图功能在完成后调用
-    public static void onCaptureFinished() {
-        isCaptureActive = false;
-        System.out.println("截图完成，状态已重置");
     }
     
 }

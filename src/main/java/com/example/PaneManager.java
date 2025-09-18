@@ -11,6 +11,8 @@ import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+import static com.example.CaptureProperty.isScrollingActive;
+
 /**
  * <p>网格布局管理</p>
  *
@@ -41,7 +43,7 @@ public class PaneManager {
         rootPane = new AnchorPane();
         maskManager = new MaskManager();
         selectionRect = new Rectangle();
-        toolbarManager = new ToolbarManager(captureStage, selectionRect, rootPane);
+        toolbarManager = new ToolbarManager(this);
         rootPane.getChildren().addAll(maskManager.getMaskPane(), selectionRect, toolbarManager.getToolbar());
         init();
     }
@@ -71,6 +73,7 @@ public class PaneManager {
             
             // 关联窗体布局
             Scene scene = new Scene(rootPane);
+            scene.setFill(Color.TRANSPARENT);
             captureStage.setScene(scene);
             captureStage.initOwner(primaryStage);
             
@@ -106,6 +109,10 @@ public class PaneManager {
             final double[] startPoint = new double[2];
             // 鼠标事件处理 - 用于选择区域
             scene.setOnMousePressed(event -> {
+                // 进入长截图状态时不允许再重新选择区域
+                if (isScrollingActive) {
+                    return;
+                }
                 toolbarManager.clearArea();
 
                 startPoint[0] = event.getX();
@@ -123,6 +130,10 @@ public class PaneManager {
             });
 
             scene.setOnMouseDragged(event -> {
+                // 进入长截图状态时不允许再重新选择区域
+                if (isScrollingActive) {
+                    return;
+                }
                 double currentX = event.getX();
                 double currentY = event.getY();
 
@@ -143,6 +154,10 @@ public class PaneManager {
             });
 
             scene.setOnMouseReleased(event -> {
+                // 进入长截图状态时不允许再重新选择区域
+                if (isScrollingActive) {
+                    return;
+                }
                 double endX = event.getX();
                 double endY = event.getY();
                 System.out.println("鼠标释放:" + endX + "," + endY);
@@ -177,4 +192,8 @@ public class PaneManager {
     public void addChildToRoot(Pane pane) {
         rootPane.getChildren().add(pane);
     }
+    public void removeSelectFromRoot() {
+        rootPane.getChildren().remove(selectionRect);
+    }
+    
 }

@@ -27,7 +27,6 @@ public class MaskManager {
     private void initializeMasks() {
         // 创建一个父布局
         this.maskPane = new AnchorPane();
-        maskPane.setMouseTransparent(true); // 遮罩层不拦截鼠标事件
         // 设置遮罩大小为全屏，即锚点距离四边为0
         AnchorPane.setTopAnchor(maskPane, 0.0);
         AnchorPane.setBottomAnchor(maskPane, 0.0);
