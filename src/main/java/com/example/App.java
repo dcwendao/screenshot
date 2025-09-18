@@ -26,6 +26,7 @@ import java.awt.event.ActionListener;
 public class App extends Application implements ScreenShotEventManager.ScreenShotListener {
 
     private CutAction cutAction;
+    private PaneManager paneManager;
     /**
      * 截图活动状态
      */
@@ -51,7 +52,9 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
         primaryStage.setHeight(0);
         primaryStage.setWidth(0);
         primaryStage.show();
-        this.cutAction = new CutAction(primaryStage);
+        // 初始化窗体布局
+        paneManager = new PaneManager(primaryStage);
+        cutAction = new CutAction(primaryStage, paneManager);
         
         // 关闭窗口时不结束运行
         Platform.setImplicitExit(false);
@@ -63,16 +66,7 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
 
         // 注册截图事件监听器
         ScreenShotEventManager.getInstance().addListener(this);
-//        Text label = new Text("Hello World!");
-//        label.setFont(new Font( "Arial",20));
-//        GridPane stack = new GridPane();
-//        stack.add(label, 0, 0);
-//
-//        Scene scene = new Scene(stack, 400, 300);
-//
-//        primaryStage.setTitle("Screen Shot App");
-//        primaryStage.setScene(scene);
-//        primaryStage.show();
+
     }
 
     /**
@@ -158,7 +152,7 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
     public void closeScreenShot() {
         if (isCaptureActive) {
             Platform.runLater(() -> {
-                cutAction.getToolbarManager().closeCurrentWindow();
+                paneManager.getToolbarManager().closeCurrentWindow();
             });
         }
     }

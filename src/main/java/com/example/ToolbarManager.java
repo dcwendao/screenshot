@@ -2,6 +2,8 @@ package com.example;
 
 import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.control.Button;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
@@ -25,7 +27,7 @@ import java.io.File;
 public class ToolbarManager {
     private final Stage captureStage;
     private final Rectangle selectionRect;
-    private final AnchorPane parent;
+    private final AnchorPane root;
     private WritableImage fullScreenShot;
 
     // 在类中添加工具栏字段
@@ -36,13 +38,15 @@ public class ToolbarManager {
     private Button saveButton;
     private Button moreButton;
 
-    public ToolbarManager(Stage captureStage, Rectangle selectionRect, AnchorPane parent) {
+    public ToolbarManager(Stage captureStage, Rectangle selectionRect, AnchorPane root) {
         this.captureStage = captureStage;
         this.selectionRect = selectionRect;
-        this.parent = parent;
+        this.root = root;
         toolbar = createToolbar();
     }
-    
+    /**
+     * 更新全屏截图，用于toolbar后续处理
+     */
     public void setFullScreenShot(WritableImage fullScreenShot) {
         this.fullScreenShot = fullScreenShot;
     }
@@ -107,10 +111,10 @@ public class ToolbarManager {
         
 
         // 绑定按钮事件
-        bindToolbarEvents(x, y, width, height, parent);
+        bindToolbarEvents(x, y, width, height, root);
     }
 
-    private void bindToolbarEvents(double x, double y, double width, double height, AnchorPane parent) {
+    private void bindToolbarEvents(double x, double y, double width, double height, AnchorPane root) {
         confirmButton.setOnAction(e -> {
             copySelectedArea(x, y, width, height);
             closeCurrentWindow();
@@ -126,6 +130,7 @@ public class ToolbarManager {
         });
         
         moreButton.setOnAction(e -> { 
+            scrollingSelectedArea(x, y, width, height);
         });
     }
     /**
@@ -194,6 +199,27 @@ public class ToolbarManager {
     }
 
     /**
+     * 滚动选择区域
+     * @param x 选择区域左下角坐标的x坐标
+     * @param y 选择区域左下角坐标的y坐标
+     * @param width 选择区域的宽度
+     * @param height 选择区域的高度
+     */
+    private void scrollingSelectedArea (double x, double y, double width, double height) {
+        ScrollPane scrollPane = new ScrollPane();
+        scrollPane.setLayoutX( x);
+        scrollPane.setLayoutY(y);
+        scrollPane.setPrefSize(width, height);
+        scrollPane.setContent(selectionRect);
+        scrollPane.setDisable( true);
+        AnchorPane root = (AnchorPane) captureStage.getScene().getRoot();
+        root.setBackground(null);
+        root.getChildren().add(scrollPane);
+    }
+
+
+
+    /**
      * 清除选择区域和工具栏
      */
     public void clearArea() {
@@ -210,7 +236,7 @@ public class ToolbarManager {
     public void closeCurrentWindow() {
         clearArea();
         
-        Stage cutStage = (Stage) parent.getScene().getWindow();
+        Stage cutStage = (Stage) root.getScene().getWindow();
         if (cutStage != null) {
             cutStage.close();
         }
