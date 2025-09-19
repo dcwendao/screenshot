@@ -34,6 +34,7 @@ import javafx.util.Duration;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -85,7 +86,7 @@ public class ToolbarManager {
     /**
      * 滚动时保存的截图列表
      */
-    private final List<WritableImage> frameList = new ArrayList<>(100);
+    private final List<WritableImage> frameList = new ArrayList<>(200);
 
 
     // 工具栏字段
@@ -100,6 +101,9 @@ public class ToolbarManager {
         this.paneManager = paneManager;
         executorService = new ScheduledThreadPoolExecutor(6);
         toolbar = createToolbar();
+        for (int i = 0; i < 200; i++) {
+            frameList.add(null);
+        }
     }
 
     /**
@@ -259,7 +263,7 @@ public class ToolbarManager {
             ex.printStackTrace();
         }
     }
-
+    private int num = 0;
     /**
      * <p>滚动选择区域。</p>
      * <p>不同程序间的窗口无法传递滚动事件，
@@ -281,10 +285,10 @@ public class ToolbarManager {
         Rectangle selectionRect = paneManager.getSelectionRect();
         Robot robot = new Robot();
         // 定时给选定区域添加蒙层，时间调小可尽量让用户能成功点击到蒙层
-        rectMaskTaskFuture = executorService.scheduleAtFixedRate(() -> {
-            selectionRect.setFill(Color.rgb(255, 255, 255, 0.01));
-        }, 0, 5, TimeUnit.MILLISECONDS);
-
+//        rectMaskTaskFuture = executorService.scheduleAtFixedRate(() -> {
+//            selectionRect.setFill(Color.rgb(255, 255, 255, 0.01));
+//        }, 0, 5, TimeUnit.MILLISECONDS);
+        selectionRect.setFill(Color.rgb(255, 255, 255, 0.01));
         // 蒙层检测到滚动则取消蒙层进行滚动
         scrollHandler = event -> {
             // robot操作必须放在javafx线程中执行才能生效
@@ -297,14 +301,16 @@ public class ToolbarManager {
                 // 有些滚动事件作用于蒙层，有些滚动事件作用于其它程序窗口，这里将被拦截在蒙层的滚动事件转接到其它程序窗口
                 System.out.println("滚动事件");
                 System.out.println(event.getDeltaY());
+                System.out.println(num++);
+                int step = event.getDeltaY() > 0 ? -1 : 1;
+//                saveFrame(frameList, x, y, width, height, step);
                 // event.getDeltaY() 是滚轮滚动一格像素值，且符号与屏幕坐标系相反，即负数为向下滚动，正数为向上滚动
                 // mouseWheel接收的参数为滚轮滚动格数，且符号与屏幕坐标系相同，即负数为向上滚动，正数为向下滚动
                 // mouseWheel的模拟滚动又会触发透明蒙层的滚动监听，但似乎不会重复滚动，系统将短时间的滚动事件合并为了一次
-                robot.mouseWheel(event.getDeltaY() > 0 ? -1 : 1);
+//                Platform.requestNextPulse();
             });
         };
         selectionRect.setOnScroll(scrollHandler);
-
         
         
         // 点击选定区域蒙层则取消蒙层然后自动滑动
@@ -337,27 +343,31 @@ public class ToolbarManager {
         selectionRect.setOnMouseClicked(clickHandler);
         
         // 固定时间间隔对选中区域截图
-        saveFrame(frameList, x, y, width, height);
-        isScrolling.addListener((observable, oldValue, newValue) -> { 
-            // 处于滚动状态则截图，否则停止截图节约资源
-            if (newValue) {
-                saveTaskFuture = executorService.scheduleAtFixedRate(() -> {
-                    saveFrame(frameList, x, y, width, height);
-                }, 0, 30, TimeUnit.MILLISECONDS);
-            } else {
-                saveTaskFuture.cancel(false);
-            }
-        });
+//        saveFrame(frameList, x, y, width, height);
+//        isScrolling.addListener((observable, oldValue, newValue) -> { 
+//            // 处于滚动状态则截图，否则停止截图节约资源
+//            if (newValue) {
+//                saveTaskFuture = executorService.scheduleAtFixedRate(() -> {
+//                    saveFrame(frameList, x, y, width, height);
+//                }, 0, 30, TimeUnit.MILLISECONDS);
+//            } else {
+//                saveTaskFuture.cancel(false);
+//            }
+//        });
     }
 
+    private int scrollIndex = 100;
     /**
      * 保存截屏到列表中
      */
     // todo 需要判断上下滚动，编排截图在列表中的位置
-    private void saveFrame(List<WritableImage> frameList, double x, double y, double width, double height) {
+    private void saveFrame(List<WritableImage> frameList, double x, double y, double width, double height, int step) {
         Robot robot = new Robot();
         WritableImage frame = robot.getScreenCapture(null, x, y, width, height);
-        frameList.add(frame);
+        while (frameList.get(scrollIndex + step) != null) {
+            scrollIndex = scrollIndex + step;
+        }
+        frameList.set(scrollIndex + step, frame);
     }
 
     /**
