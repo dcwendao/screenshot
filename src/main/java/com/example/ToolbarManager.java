@@ -353,6 +353,7 @@ public class ToolbarManager {
     /**
      * 保存截屏到列表中
      */
+    // todo 需要判断上下滚动，编排截图在列表中的位置
     private void saveFrame(List<WritableImage> frameList, double x, double y, double width, double height) {
         Robot robot = new Robot();
         WritableImage frame = robot.getScreenCapture(null, x, y, width, height);
