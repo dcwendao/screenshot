@@ -82,19 +82,19 @@ public class PaneManager {
             captureStage.setY(0);
             captureStage.setWidth(CaptureProperty.screenWidth);
             captureStage.setHeight(CaptureProperty.screenHeight);
-            captureStage.setResizable(false);
             
             // 设置全屏时的退出提示词
             captureStage.setFullScreenExitHint("");
             // 用于设置窗口样式为透明，使得窗口背景透明，常用于实现自定义窗口外观或全屏截图选择区域时避免窗口边框干扰。
             captureStage.initStyle(StageStyle.TRANSPARENT);
-            captureStage.setFullScreen(true);
+            // 取消全屏模式，使用手动设置的大小，全屏模式会在失焦的时候隐藏窗口
+            // captureStage.setFullScreen(true);
             // 设置窗口始终置顶，但有点bug，偶尔焦点在任务栏上时蒙层会被任务栏遮挡
             captureStage.setAlwaysOnTop(true);
-            captureStage.setResizable(false);
-            // 这个设置能保证第一次启动截屏时遮罩不被任务栏掩盖
-            captureStage.setMaximized(true);
-            captureStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+//            captureStage.setResizable(false);
+            // 这个设置能保证全屏状态下第一次启动截屏时遮罩不被任务栏掩盖
+//            captureStage.setMaximized(true);
+//            captureStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
 
 
             // 窗口关闭请求处理（用户点击关闭按钮或Alt+F4），

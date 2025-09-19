@@ -88,6 +88,8 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
             exitItem.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
+                    // 关闭线程池
+                    paneManager.getToolbarManager().closeThreadPool();
                     Platform.exit();
                     System.exit(0);
                 }
