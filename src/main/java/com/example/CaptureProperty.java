@@ -18,6 +18,14 @@ public class CaptureProperty {
      * 屏幕高度
      */
     public static int screenHeight;
+    /**
+     * 屏幕X轴缩放比例
+     */
+    public static double scaleX;
+    /**
+     * 屏幕Y轴缩放比例
+     */
+    public static double scaleY;
 
     /**
      * 截图活动状态
@@ -30,10 +38,17 @@ public class CaptureProperty {
     public static volatile boolean isScrollingActive = false;
 
     static {
+        Screen screen = Screen.getPrimary();
+        System.out.println(screen.getDpi());
+        scaleX = screen.getOutputScaleX();
+        scaleY = screen.getOutputScaleY();
+
+        System.out.println("scaleX:" + scaleX + " scaleY:" + scaleY);
         // 获取主屏幕尺寸
-        Rectangle2D screenBounds = Screen.getPrimary().getBounds();
+        Rectangle2D screenBounds = screen.getBounds();
         screenWidth = (int) screenBounds.getWidth();
         screenHeight = (int) screenBounds.getHeight();
+        System.out.println("screenWidth:" + screenWidth + " screenHeight:" + screenHeight);
     }
     
 }

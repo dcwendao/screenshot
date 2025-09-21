@@ -1,43 +1,29 @@
 package com.example;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.value.ObservableBooleanValue;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.event.EventHandler;
 import javafx.scene.control.Button;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.image.ImageView;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -170,9 +156,14 @@ public class ToolbarManager {
         // 显示工具栏
         toolbar.setVisible(true);
 
+        // 选择的区域和起始坐标都是基于逻辑分辨率，需要乘以缩放比例来定位到实际物理像素，这样裁剪的图片才符合选中的区域
+        double physicalX = x * CaptureProperty.scaleX;
+        double physicalY = y * CaptureProperty.scaleY;
+        double physicalWidth = width * CaptureProperty.scaleX;
+        double physicalHeight = height * CaptureProperty.scaleY;
 
         // 绑定按钮事件
-        bindToolbarEvents(x, y, width, height);
+        bindToolbarEvents(physicalX, physicalY, physicalWidth, physicalHeight);
     }
 
     private void bindToolbarEvents(double x, double y, double width, double height) {

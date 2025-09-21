@@ -2,8 +2,6 @@ package com.example;
 
 import javafx.application.Platform;
 import javafx.scene.Scene;
-import javafx.scene.image.WritableImage;
-import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
@@ -168,14 +166,7 @@ public class PaneManager {
                 double width = selectionRect.getWidth();
                 double height = selectionRect.getHeight();
 
-                // 选择的区域和起始坐标都是基于逻辑分辨率，需要乘以缩放比例来定位到实际物理像素
-                double physicalX = x * CaptureProperty.scaleX;
-                double physicalY = y * CaptureProperty.scaleY;
-                double physicalWidth = width * CaptureProperty.scaleX;
-                double physicalHeight = height * CaptureProperty.scaleY;
-
-                toolbarManager.showToolbar(physicalX, physicalY, physicalWidth, physicalHeight);
-
+                toolbarManager.showToolbar(x, y, width, height);
             });
 
             // 添加Esc键取消功能
