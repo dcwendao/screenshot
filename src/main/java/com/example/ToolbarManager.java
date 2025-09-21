@@ -209,8 +209,8 @@ public class ToolbarManager {
         PixelReader reader = fullScreenShot.getPixelReader();
         PixelWriter writer = selectedArea.getPixelWriter();
 
-        for (int i = 0; i < width; i++) {
-            for (int j = 0; j < height; j++) {
+        for (int i = 0; i < (int) width; i++) {
+            for (int j = 0; j < (int) height; j++) {
                 Color color = reader.getColor((int) x + i, (int) y + j);
                 writer.setColor(i, j, color);
             }
