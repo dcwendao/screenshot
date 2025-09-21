@@ -70,7 +70,7 @@ public class PaneManager {
             selectionRect.setStrokeWidth(2); // 设置边框宽度
             selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
             selectionRect.setVisible(false);
-            
+
             // 关联窗体布局
             Scene scene = new Scene(rootPane);
             scene.setFill(Color.TRANSPARENT);
@@ -168,10 +168,13 @@ public class PaneManager {
                 double width = selectionRect.getWidth();
                 double height = selectionRect.getHeight();
 
-                System.out.println("选择区域: x=" + x + ", y=" + y +
-                        ", width=" + width + ", height=" + height);
+                // 选择的区域和起始坐标都是基于逻辑分辨率，需要乘以缩放比例来定位到实际物理像素
+                double physicalX = x * CaptureProperty.scaleX;
+                double physicalY = y * CaptureProperty.scaleY;
+                double physicalWidth = width * CaptureProperty.scaleX;
+                double physicalHeight = height * CaptureProperty.scaleY;
 
-                toolbarManager.showToolbar(x, y, width, height);
+                toolbarManager.showToolbar(physicalX, physicalY, physicalWidth, physicalHeight);
 
             });
 
