@@ -1,22 +1,14 @@
 package com.example;
 
 import javafx.application.Platform;
-import javafx.embed.swing.SwingFXUtils;
-import javafx.geometry.Rectangle2D;
-import javafx.scene.Scene;
 import javafx.scene.image.WritableImage;
-import javafx.scene.input.KeyCombination;
-import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundImage;
 import javafx.scene.layout.BackgroundPosition;
 import javafx.scene.layout.BackgroundRepeat;
 import javafx.scene.layout.BackgroundSize;
-import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
-import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 
 import java.awt.AWTException;
 import java.awt.event.ActionEvent;
@@ -88,8 +80,11 @@ public class CutAction implements ActionListener {
             paneManager.getMaskManager().updateMaskWithHole(0, 0, 0, 0);
             paneManager.getToolbarManager().setFullScreenShot(fullScreenShot);
             paneManager.getCaptureStage().show();
-            // 让蒙层获得焦点，可尽量避免被任务栏遮蔽
-            paneManager.getMaskManager().getMaskPane().requestFocus();
+            // 让窗口置前，避免被任务栏遮蔽
+            // toFront的置顶效果是绝对的，而requestFocus不一定能让窗口获得焦点并置顶
+            // 副窗口的toFront效果受主窗口的置顶状态影响，所以这里要调用两次，保证副窗口绝对能置顶
+            primaryStage.toFront();
+            paneManager.getCaptureStage().toFront();
         });
     }
     
