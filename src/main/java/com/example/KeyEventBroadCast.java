@@ -9,37 +9,37 @@ import java.util.List;
  * @author dc
  * @date 2025-09-16
  **/
-public class ScreenShotEventManager {
-    private static ScreenShotEventManager instance;
-    private List<ScreenShotListener> listeners = new ArrayList<>();
+public class KeyEventBroadCast {
+    private static KeyEventBroadCast instance;
+    private final List<KeyEventListener> listeners = new ArrayList<>();
 
-    public static ScreenShotEventManager getInstance() {
+    public static KeyEventBroadCast getInstance() {
         if (instance == null) {
-            instance = new ScreenShotEventManager();
+            instance = new KeyEventBroadCast();
         }
         return instance;
     }
 
-    public void addListener(ScreenShotListener listener) {
+    public void addListener(KeyEventListener listener) {
         listeners.add(listener);
     }
 
-    public void removeListener(ScreenShotListener listener) {
+    public void removeListener(KeyEventListener listener) {
         listeners.remove(listener);
     }
 
     public void triggerScreenShot() {
-        for (ScreenShotListener listener : listeners) {
+        for (KeyEventListener listener : listeners) {
             listener.onScreenShotRequested();
         }
     }
     public void closeScreenShot() {
-        for (ScreenShotListener listener : listeners) {
+        for (KeyEventListener listener : listeners) {
             listener.closeScreenShot();
         }
     }
 
-    public interface ScreenShotListener {
+    public interface KeyEventListener {
         /**
          * 截屏请求
          */

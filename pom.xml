@@ -14,9 +14,6 @@
     <!--javafx与jdk版本对应关系参考：https://gluonhq.com/products/javafx/-->
     <javafx.version>21.0.8</javafx.version>
     <javafx.plugin.version>0.0.8</javafx.plugin.version>
-    <gluonfx.plugin.version>1.0.27</gluonfx.plugin.version>
-    <charm.version>6.2.3</charm.version>
-    <attach.version>4.0.22</attach.version>
     <main.class>com.example.App</main.class>
   </properties>
 
@@ -53,6 +50,18 @@
       <artifactId>jnativehook</artifactId>
       <version>2.2.2</version>
     </dependency>
+    <!--一个轻量级opencv依赖，仅打包了各平台的opencv dll和java接口-->
+    <dependency>
+      <groupId>org.openpnp</groupId>
+      <artifactId>opencv</artifactId>
+      <version>4.9.0-0</version>
+    </dependency>
+    <!--一个功能更全面的包含opencv以及其它图像音频处理工具的依赖-->
+<!--    <dependency>-->
+<!--      <groupId>org.bytedeco</groupId>-->
+<!--      <artifactId>javacv-platform</artifactId>-->
+<!--      <version>1.5.12</version>-->
+<!--    </dependency>-->
   </dependencies>
 
   <build>
@@ -72,6 +81,10 @@
         <version>${javafx.plugin.version}</version>
         <configuration>
           <mainClass>${main.class}</mainClass>
+          <options>
+            <!--指定加载dll的路径，${project.basedir}中有空格，需要将整个参数用双引号括起来-->
+            <option>"-Djava.library.path=${project.basedir}\lib"</option>
+          </options>
         </configuration>
       </plugin>
       <!--使用javapackager打包程序为exe-->

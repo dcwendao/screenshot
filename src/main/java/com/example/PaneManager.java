@@ -18,6 +18,8 @@ import static com.example.CaptureProperty.isScrollingActive;
  * @date 2025-09-18
  **/
 public class PaneManager {
+    private static PaneManager instance;
+    
     private final Stage primaryStage;
     private final Stage captureStage;
     private final MaskManager maskManager;
@@ -44,6 +46,7 @@ public class PaneManager {
         toolbarManager = new ToolbarManager(this);
         rootPane.getChildren().addAll(maskManager.getMaskPane(), selectionRect, toolbarManager.getToolbar());
         init();
+        instance = this;
     }
     public Stage getCaptureStage() {
         return captureStage;
@@ -60,9 +63,14 @@ public class PaneManager {
     public ToolbarManager getToolbarManager() {
         return toolbarManager;
     }
+    public static PaneManager getInstance() {
+        if (instance == null) {
+            System.err.println("PaneManager实例化失败");
+        }
+        return instance;
+    }
 
     private void init() {
-        Platform.runLater(() -> {
             // 设置选择区域矩形（默认不可见）
             selectionRect.setStroke(Color.SKYBLUE); // 设置边框颜色
             selectionRect.setStrokeWidth(2); // 设置边框宽度
@@ -178,8 +186,6 @@ public class PaneManager {
                     toolbarManager.closeCurrentWindow();
                 }
             });
-
-        });
     }
     
     

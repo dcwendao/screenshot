@@ -1,7 +1,15 @@
-jni¡¢·´ÉäµÈµ÷ÓÃĞèÒªÓÃjsonÅäÖÃµ÷ÓÃ¹ı³ÌÉæ¼°µ½µÄÀàºÍ·½·¨
+# è¯´æ˜
+ä¸€ä¸ªæˆªå›¾å·¥å…·ã€‚
 
-²Î¿¼£ºhttps://graalvm.java.net.cn/latest/reference-manual/native-image/metadata/AutomaticMetadataCollection/
+## è¿è¡Œç¯å¢ƒ
+jniã€åå°„ç­‰è°ƒç”¨éœ€è¦ç”¨jsoné…ç½®è°ƒç”¨è¿‡ç¨‹æ¶‰åŠåˆ°çš„ç±»å’Œæ–¹æ³•
 
-±¾ÏîÄ¿ÒıÈëÁËgluonfx²å¼şÀ´¸ü±ã½İµÄÆô¶¯ºÍ´ò°üjavafx³ÌĞò
+å‚è€ƒï¼šhttps://graalvm.java.net.cn/latest/reference-manual/native-image/metadata/AutomaticMetadataCollection/
 
-²Î¿¼£ºhttps://docs.gluonhq.com/#_goals
+gluonfxæ’ä»¶å¯æ›´ä¾¿æ·çš„å¯åŠ¨å’Œæ‰“åŒ…javafxç¨‹åº
+
+å‚è€ƒï¼šhttps://docs.gluonhq.com/#_goals
+
+ä½†å› ä¸ºå¼•å…¥äº†jwtï¼Œgluonfxå°±å¾ˆéš¾å®ç°ç›´æ¥ç¼–è¯‘ä¸ºexeï¼Œç›®å‰é€‰æ‹©ä½¿ç”¨javapackageæ‰“åŒ…æ•´ä¸ªjreæ¥å½¢æˆexe
+
+

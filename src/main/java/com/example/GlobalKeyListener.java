@@ -27,14 +27,14 @@ public class GlobalKeyListener implements NativeKeyListener {
         if (nativeEvent.getKeyCode() == NativeKeyEvent.VC_ESCAPE) {
             System.out.println("检测到 escape 键");
             // 触发截图事件
-            ScreenShotEventManager.getInstance().closeScreenShot();
+            KeyEventBroadCast.getInstance().closeScreenShot();
         }
 
         // 检测Alt+X组合键
         if (altPressed && nativeEvent.getKeyCode() == NativeKeyEvent.VC_X) {
             System.out.println("检测到 Alt+X 组合键");
             // 触发截图事件
-            ScreenShotEventManager.getInstance().triggerScreenShot();
+            KeyEventBroadCast.getInstance().triggerScreenShot();
         }
         
     }

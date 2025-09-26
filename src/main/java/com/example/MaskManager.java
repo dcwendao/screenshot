@@ -47,7 +47,12 @@ public class MaskManager {
     }
 
     /**
-     * 更新遮罩层，复用已有元素提高性能
+     * 更新遮罩层，复用已有元素提高性能<br>
+     * 矩形遮罩的坐标和宽高都是相对于屏幕左上角
+     * @param x 矩形左上点的x坐标
+     * @param y 矩形左上点的y坐标
+     * @param width 矩形的宽度
+     * @param height 矩形的高度
      */
     public void updateMaskWithHole(double x, double y, double width, double height) {
         // 更新四个遮罩矩形的位置和大小，大小于判断是处理边框在屏幕边界上的情况，边框处于屏幕边界时只需要更少的遮罩

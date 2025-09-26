@@ -25,7 +25,7 @@ import static com.example.CaptureProperty.isCaptureActive;
  * graalvm默认是GBK编码，
  * 将除了自写代码的编码可以为UTF-8，其它文件编码改为GBK，即项目编码应为GBK
  */
-public class App extends Application implements ScreenShotEventManager.ScreenShotListener {
+public class App extends Application implements KeyEventBroadCast.KeyEventListener {
 
     private CutAction cutAction;
     private PaneManager paneManager;
@@ -64,7 +64,7 @@ public class App extends Application implements ScreenShotEventManager.ScreenSho
         listenGlobalKeyEvent();
 
         // 注册截图事件监听器
-        ScreenShotEventManager.getInstance().addListener(this);
+        KeyEventBroadCast.getInstance().addListener(this);
 
     }
 
