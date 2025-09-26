@@ -35,12 +35,12 @@ public class ImageConverter {
         Mat mat = new Mat(height, width, CvType.CV_8UC4);
         mat.put(0,  0, buffer);
 
-        // 转换为BGR格式（OpenCV标准）
-        Mat bgrMat = new Mat();
-        Imgproc.cvtColor(mat,  bgrMat, Imgproc.COLOR_BGRA2BGR);
+        // 转换为灰度图格式（OpenCV标准）
+        Mat rgbaMat = new Mat();
+        Imgproc.cvtColor(mat,  rgbaMat, Imgproc.COLOR_BGR2BGRA);
         mat.release();
 
-        return bgrMat;
+        return rgbaMat;
     }
 
     /**
@@ -48,12 +48,12 @@ public class ImageConverter {
      */
     public static WritableImage matToWriteableImage(Mat mat) {
         Mat rgbaMat = new Mat();
-        Imgproc.cvtColor(mat,  rgbaMat, Imgproc.COLOR_BGR2BGRA);
+        Imgproc.cvtColor(mat, rgbaMat, Imgproc.COLOR_BGR2BGRA);
 
         byte[] buffer = new byte[rgbaMat.cols() * rgbaMat.rows()  * 4];
         rgbaMat.get(0,  0, buffer);
-        rgbaMat.release();
-
+        mat.release();
+        System.out.println(rgbaMat.rows() + " " + rgbaMat.cols());
         WritableImage image = new WritableImage(rgbaMat.cols(),  rgbaMat.rows());
         PixelWriter writer = image.getPixelWriter();
         writer.setPixels(0,  0, rgbaMat.cols(),  rgbaMat.rows(),

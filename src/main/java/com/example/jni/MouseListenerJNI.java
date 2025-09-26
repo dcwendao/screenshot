@@ -70,7 +70,6 @@ public class MouseListenerJNI {
     private void mouseScrollCallBack(int wheelRotation) {
         ToolbarManager toolbarManager = PaneManager.getInstance().getToolbarManager();
         ScrollHandler scrollHandler = ScrollHandler.getScrollHandler();
-        System.out.println("callback mouse scroll");
         System.out.println(wheelRotation > 0 ? "上滚" : "下滚");
         // 转换一下，认为下滚为1，上滚为-1
         wheelRotation = -wheelRotation;

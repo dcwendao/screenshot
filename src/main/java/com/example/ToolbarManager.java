@@ -273,7 +273,7 @@ public class ToolbarManager {
             java.awt.image.BufferedImage bufferedImage;
             if (file != null) {
                 if (CaptureProperty.isScrollingActive) {
-                    Mat resultMat = ImageStitcher.stitchImages(ScrollHandler.getScrollHandler().getDownScrollFrameList());
+                    Mat resultMat = ImageStitcher.rollStitchImages(ScrollHandler.getScrollHandler().getDownScrollFrameList());
                     bufferedImage = SwingFXUtils.fromFXImage(ImageConverter.matToWriteableImage(resultMat), null);
                 } else {
                     SwingFXUtils.fromFXImage(getSelectedArea(x, y, width, height), null);
