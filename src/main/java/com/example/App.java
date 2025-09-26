@@ -124,7 +124,6 @@ public class App extends Application implements KeyEventBroadCast.KeyEventListen
             System.exit(1);
         }
         GlobalScreen.addNativeKeyListener(new GlobalKeyListener());
-        GlobalScreen.addNativeMouseWheelListener(new GlobalMouseWheelListener(paneManager));
     }
 
     public static void main(String[] args) {
