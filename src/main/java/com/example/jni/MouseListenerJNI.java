@@ -52,6 +52,16 @@ public class MouseListenerJNI {
     public native boolean InstallMouseHook();
 
     /**
+     * 禁用鼠标钩子
+     */
+    public native void disableMouseHook();
+
+    /**
+     * 启用鼠标钩子
+     */
+    public native void enableMouseHook();
+
+    /**
      * 卸载鼠标钩子
      */
     public native void UninstallMouseHook();

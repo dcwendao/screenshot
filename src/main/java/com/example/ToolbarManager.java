@@ -71,6 +71,10 @@ public class ToolbarManager {
     public ToolbarManager(PaneManager paneManager) {
         this.paneManager = paneManager;
         toolbar = createToolbar();
+        // 安装鼠标监听钩子，监听选中区域的鼠标事件
+        MouseListenerJNI listenerJni = MouseListenerJNI.getInstance();
+        listenerJni.SetListenRect(0, 0, 0, 0);
+        listenerJni.InstallMouseHook();
     }
 
     /**
@@ -183,7 +187,6 @@ public class ToolbarManager {
 
         saveButton.setOnAction(e -> {
             saveSelectedArea(x, y, width, height);
-            closeCurrentWindow();
         });
         
         editButton.setOnAction(e -> { 
@@ -209,7 +212,7 @@ public class ToolbarManager {
             isScrollingActive = true;
             // 每次创建一个新的滚动处理器，这样就不用手动重置上一次记录的数据了
             ScrollHandler.createNewScrollHandler();
-            installMouseHook(x, y, width, height);
+            enableMouseHook(x, y, width, height);
         });
     }
 
@@ -261,7 +264,7 @@ public class ToolbarManager {
      */
     private void saveSelectedArea(double x, double y, double width, double height) {
         try {
-
+            MouseListenerJNI.getInstance().disableMouseHook();
             // 保存到文件
             FileChooser fileChooser = new FileChooser();
             fileChooser.setTitle("保存截图");
@@ -281,6 +284,9 @@ public class ToolbarManager {
                 }
                 javax.imageio.ImageIO.write(bufferedImage, "png", file);
                 System.out.println("截图已保存到: " + file.getAbsolutePath());
+                closeCurrentWindow();
+            } else {
+                MouseListenerJNI.getInstance().enableMouseHook();
             }
 
         } catch (Exception ex) {
@@ -302,18 +308,15 @@ public class ToolbarManager {
      * @param width  选择区域的宽度
      * @param height 选择区域的高度
      */
-    private void installMouseHook(double x, double y, double width, double height) {
+    private void enableMouseHook(double x, double y, double width, double height) {
         // 取消背景阻挡，让选定区域可滚动
         paneManager.getRootPane().setBackground(Background.EMPTY);
         
         // 安装鼠标监听钩子，监听选中区域的鼠标事件
         MouseListenerJNI listenerJni = MouseListenerJNI.getInstance();
         listenerJni.SetListenRect((int) x, (int) y, (int) (x + width), (int) (y + height));
-        listenerJni.InstallMouseHook();
-        int[] rect = new int[4];
-        listenerJni.GetListenRect(rect);
-        System.out.println("ListenRect: " + rect[0] + " " + rect[1] + " " + rect[2] + " " + rect[3]);
-        
+        listenerJni.enableMouseHook();
+
         // 保存初始截图
         Platform.runLater(() -> {
             ScrollHandler scrollHandler = ScrollHandler.getScrollHandler();
@@ -394,9 +397,8 @@ public class ToolbarManager {
         isCaptureActive = false;
         isScrollingActive = false;
 
-        // 卸载jni鼠标监听钩子
-        MouseListenerJNI listenerJni = MouseListenerJNI.getInstance();
-        listenerJni.UninstallMouseHook();
+        // 禁用鼠标监听钩子
+        MouseListenerJNI.getInstance().disableMouseHook();
         
         System.out.println("截图完成，状态已重置");
     }

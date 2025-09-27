@@ -1,5 +1,6 @@
 package com.example;
 
+import com.example.jni.MouseListenerJNI;
 import com.github.kwhat.jnativehook.GlobalScreen;
 import com.github.kwhat.jnativehook.NativeHookException;
 import javafx.application.Application;
@@ -90,6 +91,8 @@ public class App extends Application implements KeyEventBroadCast.KeyEventListen
                 public void actionPerformed(ActionEvent e) {
                     // 关闭线程池
                     paneManager.getToolbarManager().closeThreadPool();
+                    // 卸载全局鼠标监听钩子
+                    MouseListenerJNI.getInstance().UninstallMouseHook();
                     Platform.exit();
                     System.exit(0);
                 }
