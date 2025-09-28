@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 
 import static com.example.CaptureProperty.isCaptureActive;
 import static com.example.CaptureProperty.isScrollingActive;
+import static com.example.CaptureProperty.isSelected;
 
 /**
  * <p>提示工具</p>
@@ -275,7 +276,7 @@ public class ToolbarManager {
             File file = fileChooser.showSaveDialog(paneManager.getCaptureStage());
             java.awt.image.BufferedImage bufferedImage;
             if (file != null) {
-                if (CaptureProperty.isScrollingActive) {
+                if (isScrollingActive) {
                     Mat resultMat = ImageStitcher.rollStitchImages(ScrollHandler.getScrollHandler().getDownScrollFrameList());
                     bufferedImage = SwingFXUtils.fromFXImage(ImageConverter.matToWriteableImage(resultMat), null);
                 } else {
@@ -396,6 +397,7 @@ public class ToolbarManager {
         }
         isCaptureActive = false;
         isScrollingActive = false;
+        isSelected = false;
 
         // 禁用鼠标监听钩子
         MouseListenerJNI.getInstance().disableMouseHook();

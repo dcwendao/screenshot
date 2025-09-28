@@ -12,6 +12,7 @@ import javafx.scene.shape.Rectangle;
  * @date 2025-09-16
  **/
 public class MaskManager {
+    private Rectangle selectionRect;
     private Rectangle topMask, bottomMask, leftMask, rightMask;
     private AnchorPane maskPane;
     private static final Color MASK_COLOR = Color.color(0, 0, 0, 0.5);
@@ -32,7 +33,14 @@ public class MaskManager {
         AnchorPane.setBottomAnchor(maskPane, 0.0);
         AnchorPane.setLeftAnchor(maskPane, 0.0);
         AnchorPane.setRightAnchor(maskPane, 0.0);
-        
+
+        selectionRect = new Rectangle();
+        // 设置选择区域矩形（默认不可见）
+        selectionRect.setStroke(Color.SKYBLUE); // 设置边框颜色
+        selectionRect.setStrokeWidth(2); // 设置边框宽度
+        selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
+
+
         topMask = new Rectangle();
         bottomMask = new Rectangle();
         leftMask = new Rectangle();
@@ -55,6 +63,13 @@ public class MaskManager {
      * @param height 矩形的高度
      */
     public void updateMaskWithHole(double x, double y, double width, double height) {
+        // 设置选择矩形的起始位置和大小
+        selectionRect.setX(x);
+        selectionRect.setY(y);
+        selectionRect.setWidth(width);
+        selectionRect.setHeight(height);
+        selectionRect.setVisible(true);
+        
         // 更新四个遮罩矩形的位置和大小，大小于判断是处理边框在屏幕边界上的情况，边框处于屏幕边界时只需要更少的遮罩
 
         // 下方遮罩，未框选时会占满屏幕
@@ -91,5 +106,8 @@ public class MaskManager {
 
     public AnchorPane getMaskPane() {
         return maskPane;
+    }
+    public Rectangle getSelectionRect() {
+        return selectionRect;
     }
 }

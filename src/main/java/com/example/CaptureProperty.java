@@ -33,6 +33,11 @@ public class CaptureProperty {
      * 截图活动状态
      */
     public static volatile boolean isCaptureActive = false;
+    
+    /**
+     * 是否框选结束状态
+     */
+    public static volatile boolean isSelected = false;
 
     /**
      * 是否处于滚动截图
