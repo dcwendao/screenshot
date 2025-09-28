@@ -81,8 +81,10 @@ public class CutAction implements ActionListener {
             paneManager.getToolbarManager().setFullScreenShot(fullScreenShot);
             paneManager.getCaptureStage().show();
             // 让窗口置前，避免被任务栏遮蔽
-            // toFront的置顶效果是绝对的，而requestFocus不一定能让窗口获得焦点并置顶
-            // 副窗口的toFront效果受主窗口的置顶状态影响，所以这里要调用两次，保证副窗口绝对能置顶
+            // toFront和requestFocus都不一定能让窗口获得焦点并置顶
+            // 副窗口的toFront效果受主窗口的置顶状态影响，所以这里要调用两次，同时使用焦点和置前来确保窗口置顶
+            primaryStage.requestFocus();
+            paneManager.getCaptureStage().requestFocus();
             primaryStage.toFront();
             paneManager.getCaptureStage().toFront();
         });
