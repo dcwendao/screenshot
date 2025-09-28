@@ -1,9 +1,13 @@
 package com.example;
 
+import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.scene.shape.StrokeType;
 
 /**
  * <p>遮罩管理</p>
@@ -12,13 +16,22 @@ import javafx.scene.shape.Rectangle;
  * @date 2025-09-16
  **/
 public class MaskManager {
+    private final PaneManager paneManager;
     private Rectangle selectionRect;
     private Rectangle topMask, bottomMask, leftMask, rightMask;
     private AnchorPane maskPane;
     private static final Color MASK_COLOR = Color.color(0, 0, 0, 0.5);
 
+    private double selectionOriginX = 0;
+    private double selectionOriginY = 0;
+    private double selectionOriginWidth = 0;
+    private double selectionOriginHeight = 0;
+    private double adjustStartX = 0;
+    private double adjustStartY = 0;
+    int stretchableGap = 6;
 
-    public MaskManager() {
+    public MaskManager(PaneManager paneManager) {
+        this.paneManager = paneManager;
         initializeMasks();
     }
 
@@ -34,13 +47,6 @@ public class MaskManager {
         AnchorPane.setLeftAnchor(maskPane, 0.0);
         AnchorPane.setRightAnchor(maskPane, 0.0);
 
-        selectionRect = new Rectangle();
-        // 设置选择区域矩形（默认不可见）
-        selectionRect.setStroke(Color.SKYBLUE); // 设置边框颜色
-        selectionRect.setStrokeWidth(2); // 设置边框宽度
-        selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
-
-
         topMask = new Rectangle();
         bottomMask = new Rectangle();
         leftMask = new Rectangle();
@@ -52,6 +58,130 @@ public class MaskManager {
         rightMask.setFill(MASK_COLOR);
         
         maskPane.getChildren().addAll(topMask, bottomMask, leftMask, rightMask);
+
+        selectionRect = new Rectangle();
+        // 设置选择区域矩形（默认不可见）
+        selectionRect.setStroke(Color.ROYALBLUE); // 设置边框颜色
+        selectionRect.setStrokeWidth(2); // 设置边框宽度
+        selectionRect.setStrokeType(StrokeType.INSIDE); // 设置边框类型为内接边框，在选择范围内，边框受区域监听
+        selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
+        selectionRect.setOnMouseMoved(event -> {
+            Cursor cursor = null;
+            if (isWithInDraggableArea(event.getX(), event.getY())) {
+                cursor = Cursor.MOVE;
+            } else if (isWithInRbResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.SE_RESIZE;
+            } else if (isWithInLtResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.NW_RESIZE;
+            } else if (isWithInRtResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.NE_RESIZE;
+            } else if (isWithInLbResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.SW_RESIZE;
+            } else if (isWithInRhResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.E_RESIZE;
+            } else if (isWithInLhResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.W_RESIZE;
+            } else if (isWithInTvResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.N_RESIZE;
+            } else if (isWithInBvResizableArea(event.getX(), event.getY())) {
+                cursor = Cursor.S_RESIZE;
+            } else {
+                cursor = Cursor.V_RESIZE;
+            }
+            selectionRect.setCursor(cursor);
+        });
+        selectionRect.setOnMousePressed(event -> {
+            // 记录选择区域起始位置
+            selectionOriginX = selectionRect.getX();
+            selectionOriginY = selectionRect.getY();
+            // 记录选择区域起始长宽
+            selectionOriginWidth = selectionRect.getWidth();
+            selectionOriginHeight = selectionRect.getHeight();
+            // 记录鼠标按下位置
+            adjustStartX = event.getX();
+            adjustStartY = event.getY();
+        });
+        selectionRect.setOnMouseDragged(event -> {
+            double currentX = event.getX();
+            double currentY = event.getY();
+            double dx = currentX - adjustStartX;
+            double dy = currentY - adjustStartY;
+            double newX = selectionOriginX;
+            double newY = selectionOriginY;
+            double newWidth = selectionOriginWidth;
+            double newHeight = selectionOriginHeight;
+            // 选择区域移动
+            if (selectionRect.getCursor() == Cursor.MOVE) {
+                newX = selectionOriginX + dx;
+                newY = selectionOriginY + dy;
+                if (newX < 0) {
+                    newX = 0;
+                } else if (newX + selectionRect.getWidth() > CaptureProperty.screenWidth) {
+                    newX = CaptureProperty.screenWidth - selectionRect.getWidth();
+                }
+                if (newY < 0) {
+                    newY = 0;
+                } else if (newY + selectionRect.getHeight() > CaptureProperty.screenHeight) {
+                    newY = CaptureProperty.screenHeight - selectionRect.getHeight();
+                }
+            } 
+            // 右下角拖动
+            else if (selectionRect.getCursor() == Cursor.SE_RESIZE) {
+                // 以左上角为原点
+                newX = Math.min(currentX, selectionOriginX);
+                newY = Math.min(currentY, selectionOriginY);
+                newWidth = Math.abs(selectionOriginWidth + dx);
+                newHeight = Math.abs(selectionOriginHeight + dy);
+            }
+            // 左上角拖动
+            else if (selectionRect.getCursor() == Cursor.NW_RESIZE) { 
+                // 以右下角为原点
+                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
+                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                newWidth = Math.abs(selectionOriginWidth - dx);
+                newHeight = Math.abs(selectionOriginHeight - dy);
+            }
+            // 右上角拖动
+            else if (selectionRect.getCursor() == Cursor.NE_RESIZE) {
+                // 以左下角为原点
+                newX = Math.min(currentX, selectionOriginX);
+                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                newWidth = Math.abs(selectionOriginWidth + dx);
+                newHeight = Math.abs(selectionOriginHeight - dy);
+            } 
+            // 左下角拖动
+            else if (selectionRect.getCursor() == Cursor.SW_RESIZE) {
+                // 以右上角为原点
+                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
+                newY = Math.min(currentY, selectionOriginY);
+                newWidth = Math.abs(selectionOriginWidth - dx);
+                newHeight = Math.abs(selectionOriginHeight + dy);
+            }
+            // 右侧拖动
+            else if (selectionRect.getCursor() == Cursor.E_RESIZE) { 
+                newX = Math.min(currentX, selectionOriginX);
+                newWidth = Math.abs(selectionOriginWidth + dx);
+            }
+            // 左侧拖动
+            else if (selectionRect.getCursor() == Cursor.W_RESIZE) {
+                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
+                newWidth = Math.abs(selectionOriginWidth - dx);
+            }
+            // 上侧拖动
+            else if (selectionRect.getCursor() == Cursor.N_RESIZE) {
+                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                newHeight = Math.abs(selectionOriginHeight - dy);
+            } 
+            // 底部拖动
+            else if (selectionRect.getCursor() == Cursor.S_RESIZE) {
+                newY = Math.min(currentY, selectionOriginY);
+                newHeight = Math.abs(selectionOriginHeight + dy);
+            }
+            updateMaskWithHole(newX, newY, newWidth, newHeight);
+            paneManager.getToolbarManager().showToolbar(newX, newY, newWidth, newHeight);
+        });
+        
+        
     }
 
     /**
@@ -102,6 +232,116 @@ public class MaskManager {
         rightMask.setHeight(height);
         rightMask.setVisible(true);
 
+    }
+    /**
+     * 判断鼠标是否在可拖动区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拖动区域
+     */
+    private boolean isWithInDraggableArea(double x, double y) {
+        double selectionX = selectionRect.getX();
+        double selectionY = selectionRect.getY();
+        double selectionWidth = selectionRect.getWidth();
+        double selectionHeight = selectionRect.getHeight();
+        
+        double draggableX = selectionX + stretchableGap;
+        double draggableY = selectionY + stretchableGap;
+        double draggableWidth = selectionWidth - stretchableGap * 2;
+        double draggableHeight = selectionHeight - stretchableGap * 2;
+        
+        return  (x >= draggableX && x <= draggableX + draggableWidth && y >= draggableY && y <= draggableY + draggableHeight);
+    }
+    /**
+     * 判断鼠标是否在右下角可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInRbResizableArea(double x, double y) { 
+        double rbX = selectionRect.getX() + selectionRect.getWidth() - stretchableGap;
+        double rbY = selectionRect.getY() + selectionRect.getHeight() - stretchableGap;
+        
+        return (!isWithInDraggableArea(x, y) && (x >= rbX && x <= rbX + stretchableGap && y >= rbY && y <= rbY + stretchableGap));
+    }
+
+    /**
+     * 判断鼠标是否在右上角可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInRtResizableArea(double x, double y) { 
+        double rtX = selectionRect.getX() + selectionRect.getWidth() - stretchableGap;
+        double rtY = selectionRect.getY();
+        
+        return (!isWithInDraggableArea(x, y) && (x >= rtX && x <= rtX + stretchableGap && y >= rtY && y <= rtY + stretchableGap));
+    }
+    /**
+     * 判断鼠标是否在左下角可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInLbResizableArea(double x, double y) { 
+        double lbX = selectionRect.getX();
+        double lbY = selectionRect.getY() + selectionRect.getHeight() - stretchableGap;
+        
+        return (!isWithInDraggableArea(x, y) && (x >= lbX && x <= lbX + stretchableGap && y >= lbY && y <= lbY + stretchableGap));
+    }
+    /**
+     * 判断鼠标是否在左上角可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInLtResizableArea(double x, double y) { 
+        double ltX = selectionRect.getX();
+        double ltY = selectionRect.getY();
+        
+        return (!isWithInDraggableArea(x, y) && (x >= ltX && x <= ltX + stretchableGap && y >= ltY && y <= ltY + stretchableGap));
+    }
+    /**
+     * 判断鼠标是否在右边横向可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInRhResizableArea(double x, double y) {
+        double rightVerticalX = selectionRect.getX() + selectionRect.getWidth() - stretchableGap;
+        double rightVerticalY = selectionRect.getY() + stretchableGap;
+        double horizontalHeight = selectionRect.getHeight() - stretchableGap * 2;
+        return (!isWithInDraggableArea(x, y) && (x >= rightVerticalX && x <= rightVerticalX + stretchableGap && y >= rightVerticalY && y <= rightVerticalY + horizontalHeight));
+    }
+    /**
+     * 判断鼠标是否在左边横向可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInLhResizableArea(double x, double y) {
+        double leftVerticalX = selectionRect.getX();
+        double leftVerticalY = selectionRect.getY() + stretchableGap;
+        double horizontalHeight = selectionRect.getHeight() - stretchableGap * 2;
+        return (!isWithInDraggableArea(x, y) && (x >= leftVerticalX && x <= leftVerticalX + stretchableGap && y >= leftVerticalY && y <= leftVerticalY + horizontalHeight));
+    }
+    /**
+     * 判断鼠标是否在上方纵向可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
+    private boolean isWithInTvResizableArea(double x, double y) { 
+        double topHorizontalX = selectionRect.getX() + stretchableGap;
+        double topHorizontalY = selectionRect.getY();
+        double horizontalWidth = selectionRect.getWidth() - stretchableGap * 2;
+        return (!isWithInDraggableArea(x, y) && (x >= topHorizontalX && x <= topHorizontalX + horizontalWidth && y >= topHorizontalY && y <= topHorizontalY + stretchableGap));
+    }
+    private boolean isWithInBvResizableArea(double x, double y) { 
+        double bottomHorizontalX = selectionRect.getX() + stretchableGap;
+        double bottomHorizontalY = selectionRect.getY() + selectionRect.getHeight() - stretchableGap;
+        double horizontalWidth = selectionRect.getWidth() - stretchableGap * 2;
+        return (!isWithInDraggableArea(x, y) && (x >= bottomHorizontalX && x <= bottomHorizontalX + horizontalWidth && y >= bottomHorizontalY && y <= bottomHorizontalY + stretchableGap));
     }
 
     public AnchorPane getMaskPane() {

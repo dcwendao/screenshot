@@ -39,7 +39,7 @@ public class PaneManager {
         captureStage = new Stage();
         // 创建父布局，锚点定位，类似于css中的绝对定位，子节点通过AnchorPane.setLeftAnchor等函数来设置自身位置
         rootPane = new AnchorPane();
-        maskManager = new MaskManager();
+        maskManager = new MaskManager(this);
         toolbarManager = new ToolbarManager(this);
         rootPane.getChildren().addAll(maskManager.getMaskPane(), maskManager.getSelectionRect(), toolbarManager.getToolbar());
         init();

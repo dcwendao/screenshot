@@ -12,4 +12,5 @@ gluonfx插件可更便捷的启动和打包javafx程序
 
 但因为引入了jwt，gluonfx就很难实现直接编译为exe，目前选择使用javapackage打包整个jre来形成exe
 
-
+报错Error: Resource pattern "javafx.graphics:\Qglass.dll\E"s specifies unknown module javafx.graphics时，
+删除runagent生成的json文件，重写运行生成。
