@@ -1,5 +1,8 @@
 package com.example;
 
+import com.example.draw.DrawArrow;
+import com.example.draw.DrawCircle;
+import com.example.draw.DrawRectangle;
 import com.example.jni.MouseListenerJNI;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
@@ -15,6 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.opencv.core.Mat;
@@ -56,15 +60,22 @@ public class ToolbarManager {
      */
     private boolean isClickSelectionRect = false;
 
+    /**
+     * 选中的形状
+     */
+    private DrawShape selectedShape;
+    
     // 工具栏字段
     private final HBox toolbar;
     private Button confirmButton;
     private Button cancelButton;
     private Button saveButton;
+    private Button editButton;
+    private Button undoButton;
     private Button drawButton;
     private Button rectButton;
+    private Button circleButton;
     private Button arrowButton;
-    private Button editButton;
     private Button moreButton;
 
     private HBox drawBox;
@@ -98,12 +109,14 @@ public class ToolbarManager {
         cancelButton = new Button("取消");
         saveButton = new Button("保存");
         editButton = new Button("编辑");
+        undoButton = new Button("撤销");
         drawButton = new Button("画笔");
         rectButton = new Button("矩形");
+        circleButton = new Button("圆形");
         arrowButton = new Button("箭头");
         moreButton = new Button("截长图");
         drawBox = new HBox(10);
-        drawBox.getChildren().addAll(rectButton, arrowButton, drawButton);
+        drawBox.getChildren().addAll(rectButton, arrowButton, drawButton, undoButton);
 
         // 设置按钮样式
         String buttonStyle = "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 5px 15px;";
@@ -111,6 +124,7 @@ public class ToolbarManager {
         cancelButton.setStyle(buttonStyle.replace("#4CAF50", "#f44336"));
         saveButton.setStyle(buttonStyle.replace("#4CAF50", "#2196F3"));
         editButton.setStyle(buttonStyle.replace("#4CAF50", "#3f51b5"));
+        undoButton.setStyle(buttonStyle.replace("#4CAF50", "#9e9e9e"));
         drawButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
         rectButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
         arrowButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
@@ -127,6 +141,9 @@ public class ToolbarManager {
 
     public HBox getToolbar() {
         return toolbar;
+    }
+    public DrawShape getSelectedShape() {
+        return selectedShape;
     }
 
     /**
@@ -195,6 +212,23 @@ public class ToolbarManager {
             drawBox.setManaged(true);
             editButton.setVisible(false);
             editButton.setManaged(false);
+        });
+        
+        undoButton.setOnAction(e -> {
+            paneManager.getDrawStackManager().removeShape();
+        });
+
+        rectButton.setOnAction(e -> {
+            CaptureProperty.isDrawing = true;
+            selectedShape = new DrawRectangle();
+        });
+        circleButton.setOnAction(e -> {
+            CaptureProperty.isDrawing = true;
+            selectedShape = new DrawCircle();
+        });
+        arrowButton.setOnAction(e -> {
+            CaptureProperty.isDrawing = true;
+            selectedShape = new DrawArrow();
         });
 
         moreButton.setOnAction(e -> {
@@ -377,7 +411,9 @@ public class ToolbarManager {
         selectionRect.setVisible(false);
         selectionRect.setWidth(0);
         selectionRect.setHeight(0);
-
+        // 清理绘制栈
+        paneManager.getDrawStackManager().clearStack();
+        
         if (scrollTaskFuture != null) {
             scrollTaskFuture.cancel(true);
         }

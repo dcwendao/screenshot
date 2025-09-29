@@ -22,6 +22,7 @@ public class PaneManager {
     private final Stage primaryStage;
     private final Stage captureStage;
     private final MaskManager maskManager;
+    private final DrawStackManager drawStackManager;
     private final ToolbarManager toolbarManager;
     private final AnchorPane rootPane;
 
@@ -40,9 +41,10 @@ public class PaneManager {
         // 创建父布局，锚点定位，类似于css中的绝对定位，子节点通过AnchorPane.setLeftAnchor等函数来设置自身位置
         rootPane = new AnchorPane();
         maskManager = new MaskManager(this);
+        drawStackManager = new DrawStackManager(this);
         toolbarManager = new ToolbarManager(this);
         // 先添加遮罩再添加选择区域，否则选择区域会遮挡布局遮挡（元素添加顺序决定了显示层级，后添加的显示层级更高）
-        rootPane.getChildren().addAll(maskManager.getMaskPane(), maskManager.getSelectionRect(), maskManager.getCornerGroup(), toolbarManager.getToolbar());
+        rootPane.getChildren().addAll(maskManager.getMaskPane(), maskManager.getSelectionRect(), drawStackManager.getDrawShapeStack(), maskManager.getCornerGroup(), toolbarManager.getToolbar());
         init();
         instance = this;
     }
@@ -65,6 +67,9 @@ public class PaneManager {
 
     public ToolbarManager getToolbarManager() {
         return toolbarManager;
+    }
+    public DrawStackManager getDrawStackManager() {
+        return drawStackManager;
     }
 
     public static PaneManager getInstance() {
@@ -93,14 +98,9 @@ public class PaneManager {
         captureStage.initStyle(StageStyle.TRANSPARENT);
         // 取消全屏模式，使用手动设置的大小，全屏模式会在失焦的时候隐藏窗口
         // captureStage.setFullScreen(true);
-        // 设置窗口始终置顶，但有点bug，偶尔焦点在任务栏上时蒙层会被任务栏遮挡
+        // 设置窗口始终置顶，但有点bug，偶尔焦点在任务栏上时蒙层会被任务栏遮挡（已通过获取焦点和置前解决）
         captureStage.setAlwaysOnTop(true);
-//            captureStage.setResizable(false);
-        // 这个设置能保证全屏状态下第一次启动截屏时遮罩不被任务栏掩盖
-//            captureStage.setMaximized(true);
-//            captureStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
-
-
+        
         // 窗口关闭请求处理（用户点击关闭按钮或Alt+F4），
         // 如果因为未知原因出现任务图标，则禁止通过任务图标关闭截图窗口，通过任务图标关闭窗口不会更新isCaptureActive，导致后面无法触发截图功能
         captureStage.setOnCloseRequest(event -> {
@@ -161,6 +161,8 @@ public class PaneManager {
             double y = selectionRect.getY();
             double width = selectionRect.getWidth();
             double height = selectionRect.getHeight();
+            // 更新画图布局的位置
+            drawStackManager.changeStackPosition(x, y, width, height);
 
             toolbarManager.showToolbar(x, y, width, height);
         });

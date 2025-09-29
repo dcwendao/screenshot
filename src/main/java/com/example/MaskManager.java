@@ -1,11 +1,13 @@
 package com.example;
 
+import com.example.draw.DrawShapeFactory;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.shape.StrokeType;
@@ -36,6 +38,8 @@ public class MaskManager {
     private double adjustStartX = 0;
     private double adjustStartY = 0;
     int stretchableGap = 6;
+    
+    private Shape newShape;
 
     public MaskManager(PaneManager paneManager) {
         this.paneManager = paneManager;
@@ -83,6 +87,9 @@ public class MaskManager {
         selectionRect.setStrokeType(StrokeType.OUTSIDE); // 设置边框类型为外接边框，在选择范围外
         selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
         selectionRect.setOnMouseMoved(event -> {
+            if (CaptureProperty.isDrawing) {
+                return;
+            }
             Cursor cursor = null;
             if (isWithInDraggableArea(event.getX(), event.getY())) {
                 cursor = Cursor.MOVE;
@@ -106,20 +113,33 @@ public class MaskManager {
             selectionRect.setCursor(cursor);
         });
         selectionRect.setOnMousePressed(event -> {
+            if (CaptureProperty.isDrawing) {
+                DrawShape drawShape = paneManager.getToolbarManager().getSelectedShape();
+                // 创建一个新实例
+                newShape = DrawShapeFactory.createShape(drawShape);
+                paneManager.getDrawStackManager().addShape(newShape);
+            }
+            // 记录鼠标按下位置
+            adjustStartX = event.getX();
+            adjustStartY = event.getY();
+            System.out.println("selectedArea鼠标按下:"+event.getX()+","+event.getY());
             // 记录选择区域起始位置
             selectionOriginX = selectionRect.getX();
             selectionOriginY = selectionRect.getY();
             // 记录选择区域起始长宽
             selectionOriginWidth = selectionRect.getWidth();
             selectionOriginHeight = selectionRect.getHeight();
-            // 记录鼠标按下位置
-            adjustStartX = event.getX();
-            adjustStartY = event.getY();
         });
         selectionRect.setOnMouseDragged(event -> {
+            if (CaptureProperty.isDrawing) {
+                DrawShape drawShape = (DrawShape)newShape;
+                drawShape.updateShape(adjustStartX - selectionOriginX, adjustStartY - selectionOriginY, event.getX() - selectionOriginX, event.getY() - selectionOriginY);
+                return;
+            }
             // 鼠标当前位置只能用于计算拖动过程的位移，不能设为选择区域的基点坐标，否则会造成区域位置偏移
             double currentX = event.getX();
             double currentY = event.getY();
+            // 鼠标移动距离
             double dx = currentX - adjustStartX;
             double dy = currentY - adjustStartY;
             double newX = selectionOriginX;
@@ -219,6 +239,19 @@ public class MaskManager {
             }
             updateMaskWithHole(newX, newY, newWidth, newHeight);
             paneManager.getToolbarManager().showToolbar(newX, newY, newWidth, newHeight);
+        });
+        
+        selectionRect.setOnMouseEntered(event -> { 
+            if (!CaptureProperty.isDrawing) {
+                return;
+            }
+            // 鼠标进入，设置鼠标样式为十字
+            selectionRect.setCursor(Cursor.CROSSHAIR);
+        });
+        selectionRect.setOnMouseReleased(event -> { 
+            if (CaptureProperty.isDrawing) {
+                return;
+            }
         });
         
         // 初始化四个角点
@@ -321,11 +354,6 @@ public class MaskManager {
         bottomRightCorner.setCenterX(x + width);
         bottomRightCorner.setCenterY(y + height);
         bottomRightCorner.setVisible(true);
-        
-        topLeftCorner.toFront();
-        topRightCorner.toFront();
-        bottomLeftCorner.toFront();
-        bottomRightCorner.toFront();
     }
     /**
      * 判断鼠标是否在可拖动区域

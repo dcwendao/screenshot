@@ -38,6 +38,10 @@ public class CaptureProperty {
      * 是否框选结束状态
      */
     public static volatile boolean isSelected = false;
+    /**
+     * 是否处于绘画状态
+     */
+    public static volatile boolean isDrawing = false;
 
     /**
      * 是否处于滚动截图
