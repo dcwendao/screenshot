@@ -41,7 +41,8 @@ public class PaneManager {
         rootPane = new AnchorPane();
         maskManager = new MaskManager(this);
         toolbarManager = new ToolbarManager(this);
-        rootPane.getChildren().addAll(maskManager.getMaskPane(), maskManager.getSelectionRect(), toolbarManager.getToolbar());
+        // 先添加遮罩再添加选择区域，否则选择区域会遮挡布局遮挡（元素添加顺序决定了显示层级，后添加的显示层级更高）
+        rootPane.getChildren().addAll(maskManager.getMaskPane(), maskManager.getSelectionRect(), maskManager.getCornerGroup(), toolbarManager.getToolbar());
         init();
         instance = this;
     }

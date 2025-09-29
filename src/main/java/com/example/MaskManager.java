@@ -4,6 +4,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
@@ -22,6 +23,12 @@ public class MaskManager {
     private AnchorPane maskPane;
     private static final Color MASK_COLOR = Color.color(0, 0, 0, 0.5);
 
+    // 添加角点相关字段
+    private Group cornerGroup;
+    private Circle topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner;
+    private static final double CORNER_RADIUS = 4.0; // 角点半径
+    private static final Color CORNER_COLOR = Color.WHITE; // 角点颜色
+    
     private double selectionOriginX = 0;
     private double selectionOriginY = 0;
     private double selectionOriginWidth = 0;
@@ -33,6 +40,16 @@ public class MaskManager {
     public MaskManager(PaneManager paneManager) {
         this.paneManager = paneManager;
         initializeMasks();
+    }
+
+    public AnchorPane getMaskPane() {
+        return maskPane;
+    }
+    public Rectangle getSelectionRect() {
+        return selectionRect;
+    }
+    public Group getCornerGroup() {
+        return cornerGroup;
     }
 
     /**
@@ -60,10 +77,10 @@ public class MaskManager {
         maskPane.getChildren().addAll(topMask, bottomMask, leftMask, rightMask);
 
         selectionRect = new Rectangle();
-        // 设置选择区域矩形（默认不可见）
+        // 设置选择区域矩形
         selectionRect.setStroke(Color.ROYALBLUE); // 设置边框颜色
         selectionRect.setStrokeWidth(2); // 设置边框宽度
-        selectionRect.setStrokeType(StrokeType.INSIDE); // 设置边框类型为内接边框，在选择范围内，边框受区域监听
+        selectionRect.setStrokeType(StrokeType.OUTSIDE); // 设置边框类型为外接边框，在选择范围外
         selectionRect.setFill(Color.TRANSPARENT); // 设置填充颜色
         selectionRect.setOnMouseMoved(event -> {
             Cursor cursor = null;
@@ -85,8 +102,6 @@ public class MaskManager {
                 cursor = Cursor.N_RESIZE;
             } else if (isWithInBvResizableArea(event.getX(), event.getY())) {
                 cursor = Cursor.S_RESIZE;
-            } else {
-                cursor = Cursor.V_RESIZE;
             }
             selectionRect.setCursor(cursor);
         });
@@ -206,7 +221,25 @@ public class MaskManager {
             paneManager.getToolbarManager().showToolbar(newX, newY, newWidth, newHeight);
         });
         
-        
+        // 初始化四个角点
+        cornerGroup = new Group();
+        topLeftCorner = new Circle();
+        topRightCorner = new Circle();
+        bottomLeftCorner = new Circle();
+        bottomRightCorner = new Circle();
+        cornerGroup.getChildren().addAll(topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner);
+        // 不拦截鼠标事件，让鼠标事件继续往下传递到选中区域
+        cornerGroup.setMouseTransparent(true);
+
+        // 设置角点样式
+        Circle[] corners = {topLeftCorner, topRightCorner, bottomLeftCorner, bottomRightCorner};
+        for (Circle corner : corners) {
+            corner.setRadius(CORNER_RADIUS);
+            corner.setFill(CORNER_COLOR);
+            corner.setStroke(Color.ROYALBLUE);
+            corner.setStrokeWidth(1);
+            corner.setVisible(false);
+        }
     }
 
     /**
@@ -257,6 +290,42 @@ public class MaskManager {
         rightMask.setHeight(height);
         rightMask.setVisible(true);
 
+        // 更新四个角点的位置
+        updateCornerPositions(x, y, width, height);
+    }
+
+    /**
+     * 更新四个角点的位置
+     * @param x 选择区域x坐标
+     * @param y 选择区域y坐标
+     * @param width 选择区域宽度
+     * @param height 选择区域高度
+     */
+    private void updateCornerPositions(double x, double y, double width, double height) {
+        // 左上角点
+        topLeftCorner.setCenterX(x);
+        topLeftCorner.setCenterY(y);
+        topLeftCorner.setVisible(true);
+
+        // 右上角点
+        topRightCorner.setCenterX(x + width);
+        topRightCorner.setCenterY(y);
+        topRightCorner.setVisible(true);
+
+        // 左下角点
+        bottomLeftCorner.setCenterX(x);
+        bottomLeftCorner.setCenterY(y + height);
+        bottomLeftCorner.setVisible(true);
+
+        // 右下角点
+        bottomRightCorner.setCenterX(x + width);
+        bottomRightCorner.setCenterY(y + height);
+        bottomRightCorner.setVisible(true);
+        
+        topLeftCorner.toFront();
+        topRightCorner.toFront();
+        bottomLeftCorner.toFront();
+        bottomRightCorner.toFront();
     }
     /**
      * 判断鼠标是否在可拖动区域
@@ -362,17 +431,17 @@ public class MaskManager {
         double horizontalWidth = selectionRect.getWidth() - stretchableGap * 2;
         return (!isWithInDraggableArea(x, y) && (x >= topHorizontalX && x <= topHorizontalX + horizontalWidth && y >= topHorizontalY && y <= topHorizontalY + stretchableGap));
     }
+    /**
+     * 判断鼠标是否在下方纵向可拉伸区域
+     * @param x 鼠标x坐标
+     * @param y 鼠标y坐标
+     * @return 是否在可拉伸区域
+     */
     private boolean isWithInBvResizableArea(double x, double y) { 
         double bottomHorizontalX = selectionRect.getX() + stretchableGap;
         double bottomHorizontalY = selectionRect.getY() + selectionRect.getHeight() - stretchableGap;
         double horizontalWidth = selectionRect.getWidth() - stretchableGap * 2;
         return (!isWithInDraggableArea(x, y) && (x >= bottomHorizontalX && x <= bottomHorizontalX + horizontalWidth && y >= bottomHorizontalY && y <= bottomHorizontalY + stretchableGap));
     }
-
-    public AnchorPane getMaskPane() {
-        return maskPane;
-    }
-    public Rectangle getSelectionRect() {
-        return selectionRect;
-    }
+    
 }
