@@ -102,6 +102,7 @@ public class MaskManager {
             adjustStartY = event.getY();
         });
         selectionRect.setOnMouseDragged(event -> {
+            // 鼠标当前位置只能用于计算拖动过程的位移，不能设为选择区域的基点坐标，否则会造成区域位置偏移
             double currentX = event.getX();
             double currentY = event.getY();
             double dx = currentX - adjustStartX;
@@ -128,53 +129,77 @@ public class MaskManager {
             // 右下角拖动
             else if (selectionRect.getCursor() == Cursor.SE_RESIZE) {
                 // 以左上角为原点
-                newX = Math.min(currentX, selectionOriginX);
-                newY = Math.min(currentY, selectionOriginY);
+                // 计算右下角坐标
+                double rbX = Math.abs(selectionOriginX + selectionOriginWidth + dx);
+                double rbY = Math.abs(selectionOriginY + selectionOriginHeight + dy);
+                // 右下点与左上点争抢选择区域基点，谁的坐标小，谁为基点
+                newX = Math.min(rbX, selectionOriginX);
+                newY = Math.min(rbY, selectionOriginY);
                 newWidth = Math.abs(selectionOriginWidth + dx);
                 newHeight = Math.abs(selectionOriginHeight + dy);
             }
             // 左上角拖动
             else if (selectionRect.getCursor() == Cursor.NW_RESIZE) { 
                 // 以右下角为原点
-                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
-                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                // 计算左上角坐标
+                double ltX = Math.abs(selectionOriginX + dx);
+                double ltY = Math.abs(selectionOriginY + dy);
+                // 左上点与右下点争抢选择区域基点，谁的坐标小，谁为基点
+                newX = Math.min(ltX, selectionOriginX + selectionOriginWidth);
+                newY = Math.min(ltY, selectionOriginY + selectionOriginHeight);
                 newWidth = Math.abs(selectionOriginWidth - dx);
                 newHeight = Math.abs(selectionOriginHeight - dy);
             }
             // 右上角拖动
             else if (selectionRect.getCursor() == Cursor.NE_RESIZE) {
                 // 以左下角为原点
-                newX = Math.min(currentX, selectionOriginX);
-                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                // 获取右上角坐标
+                double rtX = Math.abs(selectionOriginX + selectionOriginWidth + dx);
+                double rtY = Math.abs(selectionOriginY + dy);
+                // 右上点与左下点争抢选择区域基点，谁的坐标小，谁为基点
+                newX = Math.min(rtX, selectionOriginX);
+                newY = Math.min(rtY, selectionOriginY + selectionOriginHeight);
                 newWidth = Math.abs(selectionOriginWidth + dx);
                 newHeight = Math.abs(selectionOriginHeight - dy);
             } 
             // 左下角拖动
             else if (selectionRect.getCursor() == Cursor.SW_RESIZE) {
                 // 以右上角为原点
-                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
-                newY = Math.min(currentY, selectionOriginY);
+                // 获取左下角坐标
+                double lbX = Math.abs(selectionOriginX + dx);
+                double lbY = Math.abs(selectionOriginY + selectionOriginHeight + dy);
+                // 左下点与右上点争抢选择区域基点，谁的坐标小，谁为基点
+                newX = Math.min(lbX, selectionOriginX + selectionOriginWidth);
+                newY = Math.min(lbY, selectionOriginY);
                 newWidth = Math.abs(selectionOriginWidth - dx);
                 newHeight = Math.abs(selectionOriginHeight + dy);
             }
             // 右侧拖动
             else if (selectionRect.getCursor() == Cursor.E_RESIZE) { 
-                newX = Math.min(currentX, selectionOriginX);
+                // 计算右边X坐标
+                double rX = Math.abs(selectionOriginX + selectionOriginWidth + dx);
+                newX = Math.min(rX, selectionOriginX);
                 newWidth = Math.abs(selectionOriginWidth + dx);
             }
             // 左侧拖动
             else if (selectionRect.getCursor() == Cursor.W_RESIZE) {
-                newX = Math.min(currentX, selectionOriginX + selectionOriginWidth);
+                // 计算左边X坐标
+                double lx = Math.abs(selectionOriginX + dx);
+                newX = Math.min(lx, selectionOriginX + selectionOriginWidth);
                 newWidth = Math.abs(selectionOriginWidth - dx);
             }
             // 上侧拖动
             else if (selectionRect.getCursor() == Cursor.N_RESIZE) {
-                newY = Math.min(currentY, selectionOriginY + selectionOriginHeight);
+                // 获取上侧Y坐标
+                double tY = Math.abs(selectionOriginY + dy);
+                newY = Math.min(tY, selectionOriginY + selectionOriginHeight);
                 newHeight = Math.abs(selectionOriginHeight - dy);
             } 
             // 底部拖动
             else if (selectionRect.getCursor() == Cursor.S_RESIZE) {
-                newY = Math.min(currentY, selectionOriginY);
+                // 获取下侧Y坐标
+                double bY = Math.abs(selectionOriginY + selectionOriginHeight + dy);
+                newY = Math.min(bY, selectionOriginY);
                 newHeight = Math.abs(selectionOriginHeight + dy);
             }
             updateMaskWithHole(newX, newY, newWidth, newHeight);
