@@ -1,7 +1,7 @@
 package com.example.draw;
 
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
+import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.Rectangle;
 
 /**
@@ -10,7 +10,7 @@ import javafx.scene.shape.Rectangle;
  * @author dc
  * @date 2025-09-29
  **/
-public class DrawCircle extends Circle implements DrawShape {
+public class DrawCircle extends Ellipse implements DrawShape {
     private static DrawShape drawShape;
     
     public DrawCircle() {
@@ -66,7 +66,16 @@ public class DrawCircle extends Circle implements DrawShape {
         double height = Math.abs(relativeStartY - relativeY);
         setCenterX(baseX + width / 2);
         setCenterY(baseY + height / 2);
-        setRadius(Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2)) / 2);
+        // 计算椭圆的中心点和半径
+        double centerX = (relativeStartX + relativeX) / 2;
+        double centerY = (relativeStartY + relativeY) / 2;
+        double radiusX = Math.abs(relativeX - relativeStartX) / 2;
+        double radiusY = Math.abs(relativeY - relativeStartY) / 2;
+
+        setCenterX(centerX);
+        setCenterY(centerY);
+        setRadiusX(radiusX);
+        setRadiusY(radiusY);
     }
     
     public static DrawShape getSingleInstance() {
