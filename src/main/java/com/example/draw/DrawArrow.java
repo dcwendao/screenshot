@@ -1,8 +1,8 @@
 package com.example.draw;
 
-import com.example.DrawShape;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 
 /**
  * <p>画箭头</p>
@@ -39,11 +39,30 @@ public class DrawArrow extends Line implements DrawShape {
     }
 
     @Override
-    public void updateShape(double startPointX, double startPointY, double x, double y) {
-        setStartX(startPointX);
-        setStartY(startPointY);
-        setEndX(x);
-        setEndY(y);
+    public void updateShape(Rectangle selectionArea, double startPointX, double startPointY, double x, double y) {
+        // 计算绘图图形对于选中区域左上点的相对坐标
+        double relativeStartX = startPointX - selectionArea.getX();
+        double relativeStartY = startPointY - selectionArea.getY();
+        double relativeX = x - selectionArea.getX();
+        double relativeY = y - selectionArea.getY();
+
+        if (relativeX > selectionArea.getWidth()) {
+            relativeX = selectionArea.getWidth();
+        }
+        if (relativeY > selectionArea.getHeight()) {
+            relativeY = selectionArea.getHeight();
+        }
+        if (relativeX < 0) {
+            relativeX = 0;
+        }
+        if (relativeY < 0) {
+            relativeY = 0;
+        }
+        
+        setStartX(relativeStartX);
+        setStartY(relativeStartY);
+        setEndX(relativeX);
+        setEndY(relativeY);
     }
     
     public static DrawShape getSingleInstance() {

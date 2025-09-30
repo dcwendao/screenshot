@@ -3,6 +3,7 @@ package com.example;
 import com.example.draw.DrawArrow;
 import com.example.draw.DrawCircle;
 import com.example.draw.DrawRectangle;
+import com.example.draw.DrawShape;
 import com.example.draw.DrawShapeFactory;
 import com.example.jni.MouseListenerJNI;
 import javafx.application.Platform;
@@ -24,7 +25,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.FileChooser;
-import javafx.stage.Popup;
 import javafx.stage.Stage;
 import org.opencv.core.Mat;
 

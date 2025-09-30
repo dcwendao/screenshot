@@ -1,6 +1,5 @@
 package com.example.draw;
 
-import com.example.DrawShape;
 import javafx.scene.shape.Shape;
 
 

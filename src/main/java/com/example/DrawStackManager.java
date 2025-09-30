@@ -5,6 +5,7 @@ import javafx.scene.Node;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Border;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
 
 /**
@@ -41,6 +42,11 @@ public class DrawStackManager {
         AnchorPane.setRightAnchor(drawShapeStack, CaptureProperty.screenWidth - (x + width));
         AnchorPane.setBottomAnchor(drawShapeStack, CaptureProperty.screenHeight - (y + height));
         drawShapeStack.setVisible(true);
+
+        // 设置相对于AnchorPane的裁剪区域，隐藏超出区域的绘图
+        Rectangle rectangle = new Rectangle(0, 0, width, height);
+        rectangle.setMouseTransparent(true);
+        drawShapeStack.setClip(rectangle);
     }
     
     public void addShape(Shape shape) {

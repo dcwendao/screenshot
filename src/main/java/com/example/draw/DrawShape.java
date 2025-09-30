@@ -1,6 +1,7 @@
-package com.example;
+package com.example.draw;
 
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
 
 /**
@@ -20,14 +21,16 @@ public interface DrawShape {
      * @return 颜色
      */
     Color getDrawColor();
+
     /**
      * 更新图形
-     * @param startPointX 起点相对于选中区域左上点的X
-     * @param startPointY 起点相对于选中区域左上点的Y
-     * @param x 当前点相对于选中区域左上点的X
-     * @param y 当前点相对于选中区域左上点的Y
+     * @param selectionArea 鼠标选中的区域
+     * @param startPointX 鼠标按下开始绘画的起点X坐标
+     * @param startPointY 鼠标按下开始绘画的起点Y坐标
+     * @param x 鼠标移动过程中X坐标
+     * @param y 鼠标移动过程中Y坐标
      */
-    void updateShape(double startPointX, double startPointY, double x, double y);
+    void updateShape(Rectangle selectionArea, double startPointX, double startPointY, double x, double y);
 
     /**
      * 获取图形类型

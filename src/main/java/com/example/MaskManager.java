@@ -1,16 +1,14 @@
 package com.example;
 
+import com.example.draw.DrawShape;
 import com.example.draw.DrawShapeFactory;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
-import javafx.scene.shape.StrokeLineCap;
-import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.shape.StrokeType;
 
 /**
@@ -114,6 +112,7 @@ public class MaskManager {
             selectionRect.setCursor(cursor);
         });
         selectionRect.setOnMousePressed(event -> {
+            System.out.println("select鼠标按下:"+event.getX()+","+event.getY());
             if (CaptureProperty.isDrawing) {
                 DrawShape drawShape = paneManager.getToolbarManager().getSelectedShape();
                 // 创建一个新实例
@@ -133,7 +132,7 @@ public class MaskManager {
         selectionRect.setOnMouseDragged(event -> {
             if (CaptureProperty.isDrawing) {
                 DrawShape drawShape = (DrawShape)newShape;
-                drawShape.updateShape(adjustStartX - selectionOriginX, adjustStartY - selectionOriginY, event.getX() - selectionOriginX, event.getY() - selectionOriginY);
+                drawShape.updateShape(selectionRect, adjustStartX, adjustStartY, event.getX(), event.getY());
                 return;
             }
             // 鼠标当前位置只能用于计算拖动过程的位移，不能设为选择区域的基点坐标，否则会造成区域位置偏移

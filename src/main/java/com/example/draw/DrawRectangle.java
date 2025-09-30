@@ -1,6 +1,5 @@
 package com.example.draw;
 
-import com.example.DrawShape;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
@@ -41,12 +40,31 @@ public class DrawRectangle extends Rectangle implements DrawShape {
     }
 
     @Override
-    public void updateShape(double startPointX, double startPointY, double x, double y) {
-        // 计算基点坐标，开始点和当前点哪个的x选哪个，哪个的y小选那个
-        double baseX = Math.min(startPointX, x);
-        double baseY = Math.min(startPointY, y);
-        double width = Math.abs(startPointX - x);
-        double height = Math.abs(startPointY - y);
+    public void updateShape(Rectangle selectionArea, double startPointX, double startPointY, double x, double y) {
+        // 计算绘图图形对于选中区域左上点的相对坐标
+        double relativeStartX = startPointX - selectionArea.getX();
+        double relativeStartY = startPointY - selectionArea.getY();
+        double relativeX = x - selectionArea.getX();
+        double relativeY = y - selectionArea.getY();
+        if (relativeX > selectionArea.getWidth()) {
+            relativeX = selectionArea.getWidth();
+        }
+        if (relativeY > selectionArea.getHeight()) {
+            relativeY = selectionArea.getHeight();
+        }
+        if (relativeX < 0) {
+            relativeX = 0;
+        }
+        if (relativeY < 0) {
+            relativeY = 0;
+        }
+        
+        // 计算绘图的基点坐标，开始点和当前点哪个的x选哪个，哪个的y小选那个
+        double baseX = Math.min(relativeStartX, relativeX);
+        double baseY = Math.min(relativeStartY, relativeY);
+        double width = Math.abs(relativeStartX - relativeX);
+        double height = Math.abs(relativeStartY - relativeY);
+        
         setX(baseX);
         setY(baseY);
         setWidth(width);
