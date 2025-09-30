@@ -11,10 +11,12 @@ import javafx.scene.shape.Circle;
  * @date 2025-09-29
  **/
 public class DrawCircle extends Circle implements DrawShape {
+    private static DrawShape drawShape;
+    
     public DrawCircle() {
         super();
         setFill(Color.TRANSPARENT);
-        setStroke(Color.SKYBLUE);
+        setStroke(Color.RED);
         setStrokeWidth(2);
         setMouseTransparent(true);
     }
@@ -45,6 +47,17 @@ public class DrawCircle extends Circle implements DrawShape {
         double height = Math.abs(startPointY - y);
         setCenterX(baseX + width / 2);
         setCenterY(baseY + height / 2);
+        setRadius(Math.sqrt(Math.pow(width, 2) + Math.pow(height, 2)) / 2);
+    }
+    
+    public static DrawShape getSingleInstance() {
+        if (drawShape == null) {
+            drawShape = new DrawCircle();
+        }
+        return drawShape;
+    }
+    public static void clearSingleInstance() {
+        drawShape = null;
     }
 
 }

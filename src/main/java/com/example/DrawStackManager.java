@@ -40,6 +40,7 @@ public class DrawStackManager {
         AnchorPane.setTopAnchor(drawShapeStack, y);
         AnchorPane.setRightAnchor(drawShapeStack, CaptureProperty.screenWidth - (x + width));
         AnchorPane.setBottomAnchor(drawShapeStack, CaptureProperty.screenHeight - (y + height));
+        drawShapeStack.setVisible(true);
     }
     
     public void addShape(Shape shape) {
@@ -47,7 +48,9 @@ public class DrawStackManager {
     }
     public void removeShape() {
         ObservableList<Node> children = drawShapeStack.getChildren();
-        children.remove(children.size() - 1);
+        if (children.size() > 0) {
+            children.remove(children.size() - 1);
+        }
     }
     public void clearStack() {
         drawShapeStack.getChildren().clear();

@@ -3,10 +3,14 @@ package com.example;
 import com.example.draw.DrawArrow;
 import com.example.draw.DrawCircle;
 import com.example.draw.DrawRectangle;
+import com.example.draw.DrawShapeFactory;
 import com.example.jni.MouseListenerJNI;
 import javafx.application.Platform;
 import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.Slider;
 import javafx.scene.image.PixelReader;
 import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
@@ -15,11 +19,12 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.robot.Robot;
 import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.Shape;
 import javafx.stage.FileChooser;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
 import org.opencv.core.Mat;
 
@@ -29,10 +34,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-
-import static com.example.CaptureProperty.isCaptureActive;
-import static com.example.CaptureProperty.isScrollingActive;
-import static com.example.CaptureProperty.isSelected;
 
 /**
  * <p>提示工具</p>
@@ -66,17 +67,19 @@ public class ToolbarManager {
     private DrawShape selectedShape;
     
     // 工具栏字段
-    private final HBox toolbar;
+    private final VBox toolbar;
     private Button confirmButton;
     private Button cancelButton;
     private Button saveButton;
     private Button editButton;
     private Button undoButton;
-    private Button drawButton;
-    private Button rectButton;
-    private Button circleButton;
-    private Button arrowButton;
+    private Button drawButton; // index=3
+    private Button arrowButton; // index=2
+    private Button circleButton; // index=1
+    private Button rectButton; // index=0
     private Button moreButton;
+    
+    private int currentDrawButtonIndex = -1;
 
     private HBox drawBox;
 
@@ -99,11 +102,44 @@ public class ToolbarManager {
     /**
      * 创建工具栏方法
      */
-    private HBox createToolbar() {
-        HBox toolbar = new HBox(10);
-        toolbar.setVisible(false);
+    private VBox createToolbar() {
+        VBox toolbar = new VBox(5);
+        // 工具盒子
+        HBox drawToolBox = new HBox(10);
+        // 颜色粗细盒子
+        HBox settingBox = new HBox(10);
         
-        toolbar.setStyle("-fx-background-color: rgba(0, 0, 0, 0.8); -fx-padding: 10px; -fx-background-radius: 5px;");
+        toolbar.setVisible(false);
+        drawToolBox.setVisible(false);
+        drawToolBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.8); -fx-padding: 10px; -fx-background-radius: 5px;");
+
+        settingBox.setVisible(false);
+        settingBox.setStyle("-fx-background-color: rgba(0, 0, 0, 0.8); -fx-padding: 10px; -fx-background-radius: 5px;");
+        // 颜色选择器
+        ColorPicker colorPicker = new ColorPicker(Color.RED);
+        colorPicker.getCustomColors().addAll(Color.RED, Color.DEEPSKYBLUE, Color.LAWNGREEN, Color.ORANGE, Color.GREY, Color.WHITE);
+        colorPicker.setStyle("-fx-color-label-visible: false ;");
+        colorPicker.setOnAction(event -> {
+            // 更新选中的形状颜色
+            selectedShape.getShape().setStroke(colorPicker.getValue());
+        });
+        // 线条粗细滑块
+        Label strokeLabel = new Label("粗细:");
+        strokeLabel.setTextFill(Color.WHITE);
+        Label colorLabel = new Label("颜色:");
+        colorLabel.setTextFill(Color.WHITE);
+        Slider strokeWidthSlider = new Slider(1, 7, 2);
+        // 滑块自动匹配到刻度（不会处于刻度中间）
+        strokeWidthSlider.setSnapToTicks(true);
+        // 每隔几个数添加一个主刻度
+        strokeWidthSlider.setMajorTickUnit(2);
+        // 主刻度之间有多少小刻度
+        strokeWidthSlider.setMinorTickCount(1);
+        strokeWidthSlider.setShowTickLabels(true);
+        strokeWidthSlider.setShowTickMarks(true);
+        strokeWidthSlider.setOnMouseReleased(event -> {
+            selectedShape.getShape().setStrokeWidth(strokeWidthSlider.getValue());
+        });
 
         confirmButton = new Button("确认");
         cancelButton = new Button("取消");
@@ -111,12 +147,12 @@ public class ToolbarManager {
         editButton = new Button("编辑");
         undoButton = new Button("撤销");
         drawButton = new Button("画笔");
-        rectButton = new Button("矩形");
-        circleButton = new Button("圆形");
         arrowButton = new Button("箭头");
+        circleButton = new Button("圆形");
+        rectButton = new Button("矩形");
         moreButton = new Button("截长图");
         drawBox = new HBox(10);
-        drawBox.getChildren().addAll(rectButton, arrowButton, drawButton, undoButton);
+        drawBox.getChildren().addAll(rectButton, circleButton, arrowButton, drawButton);
 
         // 设置按钮样式
         String buttonStyle = "-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-padding: 5px 15px;";
@@ -126,24 +162,40 @@ public class ToolbarManager {
         editButton.setStyle(buttonStyle.replace("#4CAF50", "#3f51b5"));
         undoButton.setStyle(buttonStyle.replace("#4CAF50", "#9e9e9e"));
         drawButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
-        rectButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
         arrowButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
+        circleButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
+        rectButton.setStyle(buttonStyle.replace("#4CAF50", "#ff5722"));
         moreButton.setStyle(buttonStyle.replace("#4CAF50", "#9c27b0"));
         // 隐藏编辑按钮
         editButton.setVisible(false);
         // 不占用父布局空间
         editButton.setManaged(false);
-        
-        toolbar.getChildren().addAll(moreButton, drawBox, editButton, saveButton, cancelButton, confirmButton);
+
+        settingBox.getChildren().addAll(colorLabel, colorPicker, strokeLabel, strokeWidthSlider);
+        drawToolBox.getChildren().addAll(drawBox, undoButton, moreButton, editButton, saveButton, cancelButton, confirmButton);
+        toolbar.getChildren().addAll(drawToolBox, settingBox);
         
         return toolbar;
     }
 
-    public HBox getToolbar() {
+    public VBox getToolbar() {
         return toolbar;
     }
     public DrawShape getSelectedShape() {
         return selectedShape;
+    }
+    public HBox getToolBox() {
+        return (HBox) toolbar.getChildren().get(0);
+    }
+    public HBox getSettingBox() {
+        return (HBox) toolbar.getChildren().get(1);
+    }
+    public void updateSettingBox() {
+        HBox settingBox = (HBox)toolbar.getChildren().get(1);
+        ColorPicker colorPicker = (ColorPicker)settingBox.getChildren().get(1);
+        Slider strokeWidthSlider = (Slider)settingBox.getChildren().get(3);
+        colorPicker.setValue(selectedShape.getDrawColor());
+        strokeWidthSlider.setValue(selectedShape.getDrawThickness());
     }
 
     /**
@@ -175,11 +227,15 @@ public class ToolbarManager {
         
         // 显示工具栏
         toolbar.setVisible(true);
+        getToolBox().setVisible(true);
+        
         // 工具栏中的按钮显示控制
         moreButton.setVisible(true);
         moreButton.setManaged(true);
         drawBox.setVisible(true);
         drawBox.setManaged(true);
+        undoButton.setVisible(true);
+        undoButton.setManaged(true);
         editButton.setVisible(false);
         editButton.setManaged(false);
 
@@ -219,16 +275,38 @@ public class ToolbarManager {
         });
 
         rectButton.setOnAction(e -> {
+            // 当前按钮再次点击隐藏颜色粗细设置框
+            if (currentDrawButtonIndex == 0) {
+                getSettingBox().setVisible(!getSettingBox().isVisible());
+                return;
+            }
+            currentDrawButtonIndex = 0;
             CaptureProperty.isDrawing = true;
-            selectedShape = new DrawRectangle();
+            selectedShape = DrawRectangle.getSingleInstance();
+            updateSettingBox();
+            getSettingBox().setVisible(true);
         });
         circleButton.setOnAction(e -> {
+            if (currentDrawButtonIndex == 1) {
+                getSettingBox().setVisible(!getSettingBox().isVisible());
+                return;
+            }
+            currentDrawButtonIndex = 1;
             CaptureProperty.isDrawing = true;
-            selectedShape = new DrawCircle();
+            selectedShape = DrawCircle.getSingleInstance();
+            updateSettingBox();
+            getSettingBox().setVisible(true);
         });
         arrowButton.setOnAction(e -> {
+            if (currentDrawButtonIndex == 2) {
+                getSettingBox().setVisible(!getSettingBox().isVisible());
+                return;
+            }
+            currentDrawButtonIndex = 2;
             CaptureProperty.isDrawing = true;
-            selectedShape = new DrawArrow();
+            selectedShape = DrawArrow.getSingleInstance();
+            updateSettingBox();
+            getSettingBox().setVisible(true);
         });
 
         moreButton.setOnAction(e -> {
@@ -241,10 +319,12 @@ public class ToolbarManager {
             moreButton.setManaged(false);
             drawBox.setVisible(false);
             drawBox.setManaged(false);
+            undoButton.setVisible(false);
+            undoButton.setVisible(false);
             editButton.setVisible(true);
             editButton.setManaged(true);
             
-            isScrollingActive = true;
+            CaptureProperty.isScrollingActive = true;
             // 每次创建一个新的滚动处理器，这样就不用手动重置上一次记录的数据了
             ScrollHandler.createNewScrollHandler();
             enableMouseHook(x, y, width, height);
@@ -310,7 +390,7 @@ public class ToolbarManager {
             File file = fileChooser.showSaveDialog(paneManager.getCaptureStage());
             java.awt.image.BufferedImage bufferedImage;
             if (file != null) {
-                if (isScrollingActive) {
+                if (CaptureProperty.isScrollingActive) {
                     Mat resultMat = ImageStitcher.rollStitchImages(ScrollHandler.getScrollHandler().getDownScrollFrameList());
                     bufferedImage = SwingFXUtils.fromFXImage(ImageConverter.matToWriteableImage(resultMat), null);
                 } else {
@@ -412,13 +492,17 @@ public class ToolbarManager {
         selectionRect.setWidth(0);
         selectionRect.setHeight(0);
         // 清理绘制栈
+        paneManager.getDrawStackManager().getDrawShapeStack().setVisible(false);
         paneManager.getDrawStackManager().clearStack();
+
+        DrawShapeFactory.clearSingleInstances();
         
         if (scrollTaskFuture != null) {
             scrollTaskFuture.cancel(true);
         }
 
         toolbar.setVisible(false);
+        getSettingBox().setVisible(false);
     }
 
     /**
@@ -431,9 +515,11 @@ public class ToolbarManager {
         if (captureStage != null) {
             captureStage.close();
         }
-        isCaptureActive = false;
-        isScrollingActive = false;
-        isSelected = false;
+        CaptureProperty.isCaptureActive = false;
+        CaptureProperty.isScrollingActive = false;
+        CaptureProperty.isSelected = false;
+        CaptureProperty.isDrawing = false;
+        currentDrawButtonIndex = -1;
 
         // 禁用鼠标监听钩子
         MouseListenerJNI.getInstance().disableMouseHook();

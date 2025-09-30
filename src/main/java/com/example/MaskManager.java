@@ -3,6 +3,7 @@ package com.example;
 import com.example.draw.DrawShapeFactory;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
@@ -122,7 +123,6 @@ public class MaskManager {
             // 记录鼠标按下位置
             adjustStartX = event.getX();
             adjustStartY = event.getY();
-            System.out.println("selectedArea鼠标按下:"+event.getX()+","+event.getY());
             // 记录选择区域起始位置
             selectionOriginX = selectionRect.getX();
             selectionOriginY = selectionRect.getY();
@@ -248,7 +248,9 @@ public class MaskManager {
             // 鼠标进入，设置鼠标样式为十字
             selectionRect.setCursor(Cursor.CROSSHAIR);
         });
-        selectionRect.setOnMouseReleased(event -> { 
+        selectionRect.setOnMouseReleased(event -> {
+            // 更新画图布局的位置
+            paneManager.getDrawStackManager().changeStackPosition(selectionRect.getX(), selectionRect.getY(), selectionRect.getWidth(), selectionRect.getHeight());
             if (CaptureProperty.isDrawing) {
                 return;
             }

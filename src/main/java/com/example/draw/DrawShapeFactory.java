@@ -18,14 +18,19 @@ public class DrawShapeFactory {
      */
     public static Shape createShape(DrawShape drawShape) {
         if (drawShape instanceof DrawRectangle) {
-            System.out.println("创建矩形实例");
             return new DrawRectangle(drawShape.getDrawColor(), drawShape.getDrawThickness());
         } else if (drawShape instanceof DrawCircle) {
             return new DrawCircle(drawShape.getDrawColor(), drawShape.getDrawThickness());
         } else if (drawShape instanceof DrawArrow) {
-            return new DrawArrow(drawShape.getDrawColor());
+            return new DrawArrow(drawShape.getDrawColor(), drawShape.getDrawThickness());
         } else {
             return null;
         }
     }
+    public static void clearSingleInstances() {
+        DrawRectangle.clearSingleInstance();
+        DrawCircle.clearSingleInstance();
+        DrawArrow.clearSingleInstance();
+    }
+    
 }

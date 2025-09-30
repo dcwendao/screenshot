@@ -10,13 +10,16 @@ import javafx.scene.shape.Rectangle;
  * @author dc
  * @date 2025-09-29
  **/
-public class DrawRectangle extends Rectangle implements DrawShape,Cloneable {
+public class DrawRectangle extends Rectangle implements DrawShape {
+    private static DrawShape drawShape;
+    
     public DrawRectangle() {
         super();
         setFill(Color.TRANSPARENT);
-        setStroke(Color.SKYBLUE);
+        setStroke(Color.RED);
         setStrokeWidth(2);
         setMouseTransparent(true);
+        setSmooth(false);  // 禁用平滑以获得更清晰的线条
     }
     public DrawRectangle(Color color, double thickness) {
         super();
@@ -24,6 +27,7 @@ public class DrawRectangle extends Rectangle implements DrawShape,Cloneable {
         setStroke(color);
         setStrokeWidth(thickness);
         setMouseTransparent(true);
+        setSmooth(false);  // 禁用平滑
     }
 
     @Override
@@ -38,7 +42,6 @@ public class DrawRectangle extends Rectangle implements DrawShape,Cloneable {
 
     @Override
     public void updateShape(double startPointX, double startPointY, double x, double y) {
-        System.out.println("updateShape:" + startPointX + ":" + startPointY + ":" + x + ":" + y);
         // 计算基点坐标，开始点和当前点哪个的x选哪个，哪个的y小选那个
         double baseX = Math.min(startPointX, x);
         double baseY = Math.min(startPointY, y);
@@ -49,9 +52,18 @@ public class DrawRectangle extends Rectangle implements DrawShape,Cloneable {
         setWidth(width);
         setHeight(height);
     }
-    
-    @Override
-    public DrawShape clone() {
-        return new DrawRectangle();
+    /**
+     * 单线程下简单的单例获取实现
+     * @return 单例
+     */
+    public static DrawShape getSingleInstance() {
+        if (drawShape == null) {
+            drawShape = new DrawRectangle();
+        }
+        return drawShape;
     }
+    public static void clearSingleInstance() {
+        drawShape = null;
+    }
+    
 }

@@ -11,14 +11,20 @@ import javafx.scene.shape.Line;
  * @date 2025-09-29
  **/
 public class DrawArrow extends Line implements DrawShape {
+    private static DrawShape drawShape;
+    
     public DrawArrow() {
         super();
+        setFill(Color.TRANSPARENT);
+        setStroke(Color.RED);
         setStrokeWidth(1);
+        setMouseTransparent(true);
     }
-    public DrawArrow(Color color) {
+    public DrawArrow(Color color, double thickness) {
         super();
         setFill(Color.TRANSPARENT);
         setStroke(color);
+        setStrokeWidth(thickness);
         setMouseTransparent(true);
     }
 
@@ -38,6 +44,16 @@ public class DrawArrow extends Line implements DrawShape {
         setStartY(startPointY);
         setEndX(x);
         setEndY(y);
+    }
+    
+    public static DrawShape getSingleInstance() {
+        if (drawShape == null) {
+            drawShape = new DrawArrow();
+        }
+        return drawShape;
+    }
+    public static void clearSingleInstance() {
+        drawShape = null;
     }
     
 }
