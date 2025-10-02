@@ -1,6 +1,6 @@
-# 说明
-基于javafx实现的截图工具，使用快捷键Alt+X开始截图。
-
+# 说明（Description ）
+<p>基于javafx实现的截图工具，使用快捷键Alt+X开始截图。</p>
+<p>A screenshot tool implemented based on javafx. Start taking screenshots by pressing the shortcut key Alt+X.</p>
 
 ## 运行环境
 jni、反射等调用需要用json配置调用过程涉及到的类和方法

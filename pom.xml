@@ -106,6 +106,9 @@
               <generateInstaller>false</generateInstaller>
               <administratorRequired>false</administratorRequired>
               <platform>windows</platform>
+              <additionalResources>
+                <additionalResource>lib/libmouse_listener.dll</additionalResource>
+              </additionalResources>
             </configuration>
           </execution>
         </executions>
